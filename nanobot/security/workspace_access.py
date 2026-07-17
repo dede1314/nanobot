@@ -1,4 +1,8 @@
-"""Workspace access scope and sandbox capability helpers."""
+"""Workspace access scope and sandbox capability helpers.
+
+WorkspaceScope 描述一次 Agent Turn 的项目根目录、访问模式和 sandbox 能力。它是
+WebUI 项目切换、文件工具和 shell 工具共享的权限上下文。
+"""
 
 from __future__ import annotations
 
@@ -28,7 +32,7 @@ _CURRENT_WORKSPACE_SCOPE: ContextVar["WorkspaceScope | None"] = ContextVar(
 
 
 class WorkspaceScopeError(ValueError):
-    """Raised when a requested WebUI workspace scope is invalid."""
+    """WebUI 请求的 workspace scope 无效时抛出的配置/权限异常。"""
 
     status = 400
 
@@ -64,6 +68,7 @@ class WorkspaceSandboxStatus:
 
 @dataclass(frozen=True)
 class WorkspaceScope:
+    # Scope 是一轮对话的权限快照，工具通过 ContextVar 读取当前快照。
     """Effective project root and access mode for one agent turn."""
 
     project_path: Path
@@ -108,6 +113,7 @@ class ToolWorkspace:
 
 @dataclass(frozen=True)
 class WorkspaceScopeResolver:
+    # Resolver 在 turn 边界解析一次，避免同一轮执行中权限上下文漂移。
     """Resolve the effective workspace scope at an agent turn boundary."""
 
     default_workspace: str | Path

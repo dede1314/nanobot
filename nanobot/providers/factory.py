@@ -1,4 +1,8 @@
-"""Create LLM providers from config."""
+"""Create LLM providers from config.
+
+Factory 把 Config 中的 preset/provider 信息解析成可执行的 LLMProvider，并在需要时
+包装 fallback。它是配置世界和 AgentRunner 所需运行时对象之间的转换层。
+"""
 
 from __future__ import annotations
 
@@ -13,6 +17,8 @@ from nanobot.providers.registry import ProviderSpec, create_dynamic_spec, find_b
 
 @dataclass(frozen=True)
 class ProviderSnapshot:
+    """Resolved provider identity captured for one runtime selection."""
+
     provider: LLMProvider
     model: str
     context_window_tokens: int
@@ -46,7 +52,11 @@ def _make_provider_core(
     preset: ModelPresetConfig | None = None,
     model: str | None = None,
 ) -> LLMProvider:
-    """Create a plain LLM provider without failover wrapping."""
+    """Create a plain LLM provider without failover wrapping.
+
+    主要步骤是：解析 preset -> 确定 provider 名称 -> 查 ProviderSpec -> 选择具体
+    backend -> 注入 key/base/model/generation 参数。Fallback 在更外层处理。
+    """
     resolved = _resolve_model_preset(config, preset_name=preset_name, preset=preset)
     model = model or resolved.model
     provider_name = config.get_provider_name(model, preset=resolved)

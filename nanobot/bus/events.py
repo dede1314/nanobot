@@ -1,4 +1,8 @@
-"""Event types for the message bus."""
+"""Event types for the message bus.
+
+消息总线只传递两类业务消息：Channel 发给 Agent 的 InboundMessage，以及
+Agent 发回 Channel 的 OutboundMessage。它不负责调用模型，也不负责决定会话。
+"""
 
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -21,7 +25,11 @@ RUNTIME_CONTROL_MCP_RELOAD = "mcp_reload"
 
 @dataclass
 class InboundMessage:
-    """Message received from a chat channel."""
+    """Message received from a chat channel.
+
+    Channel 的职责是把外部平台格式统一成这个结构；AgentLoop 再根据
+    channel 和 chat_id（或显式覆盖值）确定 Session。
+    """
 
     channel: str  # telegram, discord, slack, whatsapp
     sender_id: str  # User identifier
@@ -40,6 +48,7 @@ class InboundMessage:
 
 @dataclass
 class OutboundMessage:
+    # content 面向用户，event 面向 WebUI 和其他消费者的运行时语义。
     """Message to send to a chat channel.
 
     ``event`` carries internal runtime/UI semantics. ``metadata`` is reserved

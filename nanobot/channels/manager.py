@@ -79,6 +79,7 @@ def _channel_config_enabled(name: str, section: Any) -> bool:
 
 
 class ChannelManager:
+    # 负责生命周期和出站分发，不负责模型推理；模型相关逻辑留在 AgentLoop。
     """
     Manages chat channels and coordinates message routing.
 

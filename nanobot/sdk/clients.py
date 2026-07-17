@@ -1,4 +1,8 @@
-"""Small convenience clients exposed by the high-level Python SDK."""
+"""Small convenience clients exposed by the high-level Python SDK.
+
+这些 Client 是 AgentLoop 内部状态的受控门面，让调用方管理 Session、Memory 和
+Runtime，而不需要依赖 Loop 的私有字段布局。
+"""
 
 from __future__ import annotations
 

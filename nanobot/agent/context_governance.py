@@ -3,6 +3,9 @@
 This module owns model-facing message shaping and tool-result content normalization.
 It may return copied messages or persisted-result placeholders, but it must not
 mutate an existing session history list in place.
+
+可以把它理解为发送给 LLM 前的“消息清洁与预算层”：修复非法工具消息、压缩过长
+结果、裁剪历史，但始终保留原始 Session，避免优化模型输入时破坏持久化记录。
 """
 
 from __future__ import annotations
@@ -57,6 +60,7 @@ def _tool_call_name_is_valid(tool_call: Any) -> bool:
 
 @dataclass(slots=True)
 class ContextGovernanceConfig:
+    """一次模型请求所需的上下文预算、工具和工作区信息。"""
     provider: LLMProvider
     model: str
     tools: Any
@@ -70,7 +74,7 @@ class ContextGovernanceConfig:
 
 
 class ContextGovernor:
-    """Prepare model-copy messages while preserving persisted history."""
+    """为模型准备消息副本，同时保持持久化历史不被修改。"""
 
     def prepare_for_model(
         self,

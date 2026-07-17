@@ -1,4 +1,8 @@
-"""Tool discovery and registration via package scanning."""
+"""Tool discovery and registration via package scanning.
+
+ToolLoader 把工具类从 Python 模块和插件入口点加载到 ToolRegistry。模型只会看到
+Registry 暴露的 Schema，加载器本身不参与每次工具执行。
+"""
 from __future__ import annotations
 
 import importlib
@@ -18,6 +22,8 @@ _SKIP_MODULES = frozenset({
 
 
 class ToolLoader:
+    """发现内置和外部 Tool 类，并按配置注册可用实例。"""
+
     def __init__(self, package: Any = None, *, test_classes: list[type[Tool]] | None = None):
         if package is None:
             import nanobot.agent.tools as _pkg
@@ -28,6 +34,7 @@ class ToolLoader:
         self._plugins: dict[str, type[Tool]] | None = None
 
     def discover(self) -> list[type[Tool]]:
+        # 内置工具通过包扫描发现；缓存结果避免每一轮 Agent 都重复 import。
         if self._test_classes is not None:
             return list(self._test_classes)
         if self._discovered is not None:
@@ -84,6 +91,7 @@ class ToolLoader:
         return plugins
 
     def load(self, ctx: Any, registry: ToolRegistry, *, scope: str = "core") -> list[str]:
+        """按 scope 和配置创建工具实例，并注册到本轮使用的 ToolRegistry。"""
         registered: list[str] = []
         builtin_names: set[str] = set()
         sources = [(self.discover(), False), (self._discover_plugins().values(), True)]

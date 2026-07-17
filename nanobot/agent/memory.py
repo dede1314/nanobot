@@ -44,7 +44,11 @@ if TYPE_CHECKING:
 # ---------------------------------------------------------------------------
 
 class MemoryStore:
-    """Pure file I/O for memory files: MEMORY.md, history.jsonl, SOUL.md, USER.md."""
+    """Pure file I/O for memory files: MEMORY.md, history.jsonl, SOUL.md, USER.md.
+
+    这是长期记忆的文件存储层，只负责可靠读写和游标维护，不负责决定“哪些内容
+    值得记住”。记忆提炼由 Dream/Consolidator 等更上层流程完成。
+    """
 
     _DEFAULT_MAX_HISTORY = 1000
     # Durable files whose real working-tree delta grounds Dream commit messages

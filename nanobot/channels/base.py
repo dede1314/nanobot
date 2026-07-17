@@ -19,8 +19,12 @@ from nanobot.pairing import (
 
 
 class BaseChannel(ABC):
+    # Channel 只做平台协议适配：收消息进总线，取消息发回平台。
     """
     Abstract base class for chat channel implementations.
+
+    InboundMessage 和 OutboundMessage 是所有平台共享的内部协议；具体 Channel
+    不应该把平台 SDK 的对象泄漏到 AgentLoop。
 
     Each channel (Telegram, Discord, etc.) should implement this interface
     to integrate with the nanobot message bus.

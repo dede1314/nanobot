@@ -1,4 +1,8 @@
-"""CLI commands for nanobot."""
+"""CLI commands for nanobot.
+
+CLI 是用户入口和进程装配层：解析参数、加载 Config、创建 Provider/AgentLoop、
+启动 Gateway 或执行一次 Agent Run。核心模型逻辑不应直接写在命令函数里。
+"""
 
 import asyncio
 import os

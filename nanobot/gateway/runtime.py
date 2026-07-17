@@ -1,4 +1,8 @@
-"""Gateway-specific configuration for the shared background process runtime."""
+"""Gateway-specific configuration for the shared background process runtime.
+
+GatewayRuntime 管理后台 nanobot gateway 进程的启动、状态文件和日志路径；它管理
+操作系统进程，不参与 Agent 的单轮推理。
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,8 @@
-"""Public SDK value objects and event constants."""
+"""Public SDK value objects and event constants.
+
+SDK 使用稳定的数据对象隔离内部消息格式；即使 AgentLoop 的实现变化，业务代码仍
+可以围绕 RunResult 和 StreamEvent 编程。
+"""
 
 from __future__ import annotations
 

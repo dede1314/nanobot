@@ -89,6 +89,7 @@ _HandlerEntry = tuple[RuntimeEventType | None, RuntimeEventHandler]
 
 
 class RuntimeEventBus:
+    # 运行事件是进程内状态通知，不替代面向用户的 MessageBus。
     """Small in-process pub/sub bus for runtime state.
 
     Subscribers run in registration order. ``publish`` awaits async handlers so
@@ -134,6 +135,7 @@ class RuntimeEventBus:
 
 
 class RuntimeEventPublisher:
+    # Publisher 统一构造 session、channel 和延迟等重复事件上下文。
     """Convenience publisher for turn-scoped runtime events.
 
     Agent code should decide when state transitions happen; this helper owns

@@ -1,10 +1,18 @@
 # Release Archive
 
+# 发布归档
+
 This page keeps release and daily update history outside the README so the project homepage can stay focused on what nanobot is, what it can do, and how to start.
+
+此页面将发布和每日更新历史保持在 README 之外，以便项目主页可以专注于 nanobot 是什么、它能做什么以及如何开始。
 
 For tagged releases, see [GitHub Releases](https://github.com/HKUDS/nanobot/releases).
 
+对于已标记的发布版本，请参阅 [GitHub Releases](https://github.com/HKUDS/nanobot/releases)。
+
 ## Highlights
+
+## 精彩看点
 
 - **2026-07-12** 🎯 Explicit `/goal` activation, safer runtime and workspace access.
 - **2026-07-11** 🛠️ Syntax-highlighted previews and diffs, queued prompts, safer edits.
@@ -33,6 +41,34 @@ For tagged releases, see [GitHub Releases](https://github.com/HKUDS/nanobot/rele
 - **2026-06-15** 📱 Mobile WebUI polish, optional file tools, real API usage.
 - **2026-06-14** 🖼️ Themed cover, partner links, stronger Codex image streaming.
 - **2026-06-13** 🗓️ Session-bound automations, sturdier WhatsApp, faster WebUI startup.
+
+- **2026-07-12** 🎯 显式 `/goal` 激活，更安全的运行时和工作区访问。
+- **2026-07-11** 🛠️ 语法高亮预览和差异、已排队提示词、更安全的编辑。
+- **2026-07-10** 🧠 稳定模型路由、多行 CLI 输入、新的自动化指南。
+- **2026-07-09** 📝 实时文件编辑差异、更安全的本地主机设置、Matrix 图像修复。
+- **2026-07-08** 🔐 更安全的 WebUI/API 设置、入职体验刷新、响应式提示栏。
+- **2026-07-07** ⌨️ CLI 多行输入、更稳定的斜杠命令、更安全的网页抓取。
+- **2026-07-06** 💬 Mattermost 频道、Serper 搜索、更安全的 Windows shell。
+- **2026-07-04** 🔌 MCP 重连、更安全的 Copilot 刷新、Windows 关闭修复。
+- **2026-07-03** 🧙 指导性 WebUI 设置、插件控制、Claude Sonnet 4.6 默认值。
+- **2026-07-02** ⏰ 带恢复的本地触发器、审计历史、WebUI 待处理状态。
+- **2026-07-01** 🛡️ 远程绑定的 API 密钥、`$skill` 快捷方式、更清晰的工具错误。
+- **2026-06-30** 🌐 代理提供商、Copilot Enterprise、更稳定的 WhatsApp 和 Weixin。
+- **2026-06-29** 🧠 上下文重放按模型窗口缩放、无固定消息上限。
+- **2026-06-28** 🖼️ MCP 图像、更稳定的 WebUI 重连、更安全的工具调用。
+- **2026-06-27** 🔒 避免冲突的会话、更安全的 shell、Neonize WhatsApp。
+- **2026-06-25** 🎛️ 思考控制、MiMo 语音输入、可选 Telegram 富消息。
+- **2026-06-24** 🌙 Kimi Coding 和 OpenCode、更稳定的推理和 Anthropic 工具调用。
+- **2026-06-22** 🚀 发布 **v0.2.2** —— **耐久性发布**让 nanobot 对日常代理工作更加坚固：分段 WebUI 转录、一流的 Python SDK 运行时控制、自动化管理、更丰富的搜索/STT 提供商以及更强的网关/会话/提供商可靠性。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.2.2) 了解详细信息。
+- **2026-06-21** 🧰 Python SDK 运行时控制、可选 Keenable 密钥、更清晰的运行钩子。
+- **2026-06-20** 💬 Telegram 富消息、更安全的 SDK 并发、更流畅的快速开始。
+- **2026-06-19** 🔎 Firecrawl 应用、OpenAI 图像编辑、更安全的会话删除。
+- **2026-06-18** 💬 飞书恢复、Keenable 搜索、Mistral 润色、工作区感知 git。
+- **2026-06-17** 🧠 默认空闲自动压缩、更清晰的 `/dream`、macOS 安装程序修复。
+- **2026-06-16** 🎯 更新的目标上下文、Kimi K2.7 思考、更清晰的 API 重试。
+- **2026-06-15** 📱 移动端 WebUI 润色、可选文件工具、真实的 API 使用。
+- **2026-06-14** 🖼️ 主题封面、合作伙伴链接、更强的 Codex 图像流。
+- **2026-06-13** 🗓️ 会话绑定的自动化、更坚固的 WhatsApp、更快的 WebUI 启动。
 
 - **2026-06-12** 💬 Slack allowlisted channels can require mentions.
 - **2026-06-11** ✂️ Fenced-code message splitting.
@@ -162,3 +198,132 @@ For tagged releases, see [GitHub Releases](https://github.com/HKUDS/nanobot/rele
 - **2026-02-04** 🚀 Released **v0.1.3.post4** with multi-provider & Docker support! Check [here](https://github.com/HKUDS/nanobot/releases/tag/v0.1.3.post4) for details.
 - **2026-02-03** ⚡ Integrated vLLM for local LLM support and improved natural language task scheduling!
 - **2026-02-02** 🎉 nanobot officially launched! Welcome to try 🐈 nanobot!
+
+- **2026-06-12** 💬 Slack 允许列表频道可以要求提及。
+- **2026-06-11** ✂️ 围栏代码消息拆分。
+- **2026-06-10** 📜 分段转录、Exa/Bocha 搜索、StepFun/SiliconFlow ASR。
+- **2026-06-09** 🎙️ 共享语音输入、更多 STT 提供商、TeX 和邮件润色。
+- **2026-06-08** 🧮 Token 热力图修复、更安全的 MCP HTTP 探测、文档清理。
+- **2026-06-06** 🧰 SDK MCP 清理、可移除的 OpenAI 图像默认值。
+- **2026-06-05** 🖼️ Azure AAD、自定义图像提供商、`/skill`、更稳定的配对。
+- **2026-06-04** 🔌 MCP 重连、`uv pip` 安装回退、QQ 配对。
+- **2026-06-03** 🧠 隐藏历史恢复、更安静的邮件进度处理。
+- **2026-06-02** 📬 邮件附件、Napcat QQ、火山引擎搜索、更简单的 Dream。
+- **2026-06-01** 🚀 发布 **v0.2.1** —— **工作台发布**将打包的 WebUI 变成日常代理工作台：更清晰的思维/响应时间线、实时文件编辑活动、项目工作区、模型和上下文控制、更稳定的目标、CLI 应用 + MCP 扩展以及更广泛的提供商/频道支持。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.2.1) 了解详细信息。
+- **2026-05-30** 🔐 更安全的 Matrix 验证、受限制的媒体下载、更清晰的 WebUI 模型时间线。
+- **2026-05-29** 🧩 扩展注册表、上下文窗口调优、文档提取控制。
+- **2026-05-28** 🗂️ 项目工作区、访问控制、更稳定的目标和流。
+- **2026-05-27** ⏱️ Codex 流在长时间运行期间尊重空闲超时。
+- **2026-05-26** 📡 Telegram webhooks、刷新的 Kagi 搜索、更清晰的传输错误。
+- **2026-05-25** 🔌 统一的 CLI 应用和 MCP、Step 计划支持、更稳定的目标保持。
+- **2026-05-24** 🧰 MCP 预设、更丰富的斜杠操作、可配置的 OpenAI 兼容请求。
+- **2026-05-23** 🖼️ 智谱图像生成、更长的执行窗口、更清晰的转录配置。
+- **2026-05-22** 🛠️ CLI 应用、更多图像提供商、更安全的网页重定向和编辑。
+- **2026-05-21** ⚡ Novita 提供商、更快的侧边栏、更流畅的编码工具和 Weixin 回复。
+- **2026-05-20** 📶 Signal 频道、更快的网关启动、多语言 README 链接。
+- **2026-05-19** 🎨 图像提供商注册表、StepFun 和 Skywork、更强的 WebUI 控制。
+- **2026-05-18** 🖌️ Gemini 和 MiniMax 图像、Ant Ling、实时文件编辑活动。
+- **2026-05-17** 🌊 更流畅的 WebUI 流、AutoCompact 修复、缓冲的 CLI 推理。
+- **2026-05-16** 🧠 原子聊天提供商、目标感知超时、更安全的执行 URL 处理。
+- **2026-05-15** 🚀 发布 **v0.2.0** —— **`/goal`** 保持跨回合的持续目标、WebUI 现在包含在 wheel 中、端到端图像生成、带有 `fallback_models` 的 5 个新提供商以及真实的代理循环重构。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.2.0) 了解详细信息。
+- **2026-05-14** 🎯 **`/goal`** 用于长期目标、可见的多步进度、聊天中的长 horizon 任务。
+- **2026-05-13** 🧠 答案前的流式推理、自动备份模型、更流畅的插件重连。
+- **2026-05-12** 🎛️ 带有 WebUI 徽章的保存模型预设、更简单的插件工具、更安静的飞书话题线程。
+- **2026-05-11** 🖥️ NVIDIA NIM 支持、终端机器人名称和图标、流式推理和 MiMo 切换清晰度。
+- **2026-05-09** 🖼️ 更清晰的图像回放、设置中自带 web-search 密钥、飞书线程清晰路由。
+- **2026-05-08** ✨ 内联聊天图像、重新设计的设置和密钥、Dream 记忆与可见历史对齐。
+- **2026-05-07** 📜 WebUI 中区域感知的斜杠调色板、LAN 登录、忠实的 HTTP 流式响应。
+- **2026-05-06** 🧩 可调的工具提示、更稳定的语音和插件启动、持续运行的日程和提醒。
+- **2026-05-05** 🛡️ 未知 Telegram 聊天的安静拒绝、Dream 清理、更完整的自动化摘要。
+- **2026-05-04** 🔐 更安全的钉钉出站媒体链接、持久化的 cron、DeepSeek 润色。
+- **2026-05-03** ⚙️ 可预测的 shell 允许列表行为、回复中隔离的聊天、更清晰的交互式重试。
+- **2026-05-02** 🐈 LongCat 支持、更智能的 token 大小提示、更清晰的捆绑升级指南。
+- **2026-05-01** ☁️ 原生 AWS Bedrock 提供商、更紧密的助手交接和作用域会话文件。
+- **2026-04-30** 💬 尊重回复和话题的飞书线程、源编辑时的 WhatsApp 桥接刷新。
+- **2026-04-29** 🚀 发布 **v0.1.5.post3** —— 飞书、Discord、Slack 和 Teams 上更智能的线程、**DeepSeek-V4**、Hugging Face & Olostep、选项、`/history` 和更稳定的长聊天。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.5.post3) 了解详细信息。
+- **2026-04-28** 🌐 Olostep web 搜索、Hugging Face 提供商、更安全的工作区工具中断。
+- **2026-04-27** 💬 `/history` 命令、更智能的会话回放上限、更流畅的 Discord / Slack 线程。
+- **2026-04-26** 🧭 自然 cron 提醒、线程感知重启、更安全的本地提供商和 shell 行为。
+- **2026-04-25** 🧩 `ask_user` 选项、macOS LaunchAgent 部署、MSTeams 僵引用清理。
+- **2026-04-24** 🎥 频道的视频附件、DeepSeek 思考控制、更快的文档启动。
+- **2026-04-23** 🧵 Discord 线程会话、Telegram 内联按钮、结构化工具进度更新。
+- **2026-04-22** 🔎 GitHub Copilot GPT-5 / o-series 支持、可配置的 web 抓取、WebUI 图像上传。
+- **2026-04-21** 🚀 发布 **v0.1.5.post2** —— Windows & Python 3.14 支持、Office 文档读取、OpenAI 兼容 API 的 SSE 流以及跨会话、记忆和频道的更强可靠性。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.5.post2) 了解详细信息。
+- **2026-04-20** 🎨 Kimi K2.6 支持、Telegram 长消息拆分、WebUI 字体排版和深色模式润色。
+- **2026-04-19** 🌐 WebUI i18n 区域切换器、带有自动修复的原子会话写入。
+- **2026-04-18** 🧪 初始 WebUI 聊天、更智能的设置向导菜单、WebSocket 多聊天复用。
+- **2026-04-17** 🪟 Windows & Python 3.14 CI、Dream 线性记忆、邮件自循环保护。
+- **2026-04-16** 📡 OpenAI 兼容 API 的 SSE 流、Discord 频道允许列表。
+- **2026-04-15** 🎛️ LM Studio & 可空 API 密钥、MiniMax 思考端点、运行时 SelfTool。
+- **2026-04-14** 🚀 发布 **v0.1.5.post1** —— Dream 技能发现、回合中后续注入、WebSocket 频道、更深的频道集成。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.5.post1) 了解详细信息。
+- **2026-04-13** 🛡️ 代理回合硬化——用户消息尽早持久化、自动压缩跳过活动任务。
+- **2026-04-12** 🔒 Lark 全局域支持、Dream 学习发现到的技能、shell 沙盒收紧。
+- **2026-04-11** ⚡ 上下文压缩动态缩减会话；Kagi web 搜索；QQ & 企业微信全媒体。
+- **2026-04-10** 📓 多个 MCP 服务器、飞书流式传输和完成表情符号。
+- **2026-04-09** 🔌 WebSocket 频道、统一的跨频道会话、`disabled_skills` 配置。
+- **2026-04-08** 📤 API 文件上传、带有 Responses 回退的 OpenAI 推理自动路由。
+- **2026-04-07** 🧠 Anthropic 自适应思考、MCP 资源和提示词作为工具公开。
+- **2026-04-06** 🛰️ Langfuse 可观察性、统一的 Whisper 转录、邮件附件。
+- **2026-04-05** 🚀 发布 **v0.1.5** —— 更坚固的长时间运行任务、Dream 两阶段记忆、生产就绪的沙箱和编程代理 SDK。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.5) 了解详细信息。
+- **2026-04-04** 🚀 Jinja2 响应模板、Dream 记忆硬化、更智能的重试处理。
+- **2026-04-03** 🧠 小米 MiMo 提供商、链式思考推理可见、Telegram UX 润色。
+- **2026-04-02** 🧱 长时间运行任务运行更可靠——核心运行时硬化。
+- **2026-04-01** 🔑 GitHub Copilot 认证恢复；更严格的 workspace 路径；OpenRouter Claude 缓存修复。
+- **2026-03-31** 🛰️ 微信多模态对齐、Discord/Matrix 润色、Python SDK 外观、MCP 和工具修复。
+- **2026-03-30** 🧩 OpenAI 兼容 API 收紧；可组合代理生命周期钩子。
+- **2026-03-29** 💬 微信语音、输入法、QR/媒体弹性；固定会话 OpenAI 兼容 API。
+- **2026-03-28** 📚 提供商文档刷新；技能模板措辞修复。
+- **2026-03-27** 🚀 发布 **v0.1.4.post6** —— 架构解耦、移除 litellm、端到端流、微信频道和安全修复。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.4.post6) 了解详细信息。
+- **2026-03-26** 🏗️ 代理运行器提取和生命周期钩子统一；流边界处的流 delta 合并。
+- **2026-03-25** 🌏 StepFun 提供商、可配置时区、Gemini 思考签名。
+- **2026-03-24** 🔧 微信兼容性、飞书 CardKit 流、测试套件重构。
+- **2026-03-23** 🔧 命令路由针对插件重构、WhatsApp/微信媒体、统一的频道登录 CLI。
+- **2026-03-22** ⚡ 端到端流、微信频道、Anthropic 缓存优化、`/status` 命令。
+- **2026-03-21** 🔒 用原生 `openai` + `anthropic` SDK 替换 `litellm`。请参阅 [commit](https://github.com/HKUDS/nanobot/commit/3dfdab7)。
+- **2026-03-20** 🧙 交互式设置向导——选择你的提供商、模型自动完成，然后就可以开始了。
+- **2026-03-19** 💬 Telegram 在负载下更具弹性；飞书现在正确渲染代码块。
+- **2026-03-18** 📷 Telegram 现在可以通过 URL 发送媒体。Cron 计划显示人类可读的详细信息。
+- **2026-03-17** ✨ 飞书格式改进、Slack 完成时反应、自定义端点支持额外头、图像处理更可靠。
+- **2026-03-16** 🚀 发布 **v0.1.4.post5** —— 一个以改进为重点的版本，具有更强的可靠性和频道支持以及更可靠的日常体验。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.4.post5) 了解详细信息。
+- **2026-03-15** 🧩 钉钉富媒体、更智能的内置技能、更清晰的模型兼容性。
+- **2026-03-14** 💬 频道插件、飞书回复、更稳定的 MCP、QQ 和媒体处理。
+- **2026-03-13** 🌐 多提供商 web 搜索、LangSmith 和更广泛的可靠性改进。
+- **2026-03-12** 🚀 火山引擎支持、Telegram 回复上下文、`/restart`、更坚固的内存。
+- **2026-03-11** 🔌 企业微信、Ollama、更清晰的发现、更安全的工具行为。
+- **2026-03-10** 🧠 基于令牌的内存、共享重试、更清晰的网关和 Telegram 行为。
+- **2026-03-09** 💬 Slack 线程润色和更好的飞书音频兼容性。
+- **2026-03-08** 🚀 发布 **v0.1.4.post4** —— 一个可靠性密集的版本，具有更安全的默认值、更好的多实例支持、更坚固的 MCP 以及主要的频道和提供商改进。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.4.post4) 了解详细信息。
+- **2026-03-07** 🚀 Azure OpenAI 提供商、WhatsApp 媒体、QQ 群聊、更多 Telegram/飞书润色。
+- **2026-03-06** 🪄 更轻量的提供商、更智能的媒体处理、更坚固的内存和 CLI 兼容性。
+- **2026-03-05** ⚡️ Telegram 草稿流、MCP SSE 支持、更广泛的频道可靠性修复。
+- **2026-03-04** 🛠️ 依赖清理、更安全的文件读取、另一轮测试和 Cron 修复。
+- **2026-03-03** 🧠 更清晰的用户消息合并、更安全的 multimodal 保存、更强的 Cron 保护。
+- **2026-03-02** 🛡️ 更安全的默认访问控制、更坚固的 Cron 重载、更清晰的 Matrix 媒体处理。
+- **2026-03-01** 🌐 Web 代理支持、更智能的 Cron 提醒、飞书富文本解析改进。
+- **2026-02-28** 🚀 发布 **v0.1.4.post3** —— 更清晰的上下文、加固的会话历史和更智能的代理。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.4.post3) 了解详细信息。
+- **2026-02-27** 🧠 实验性思考模式支持、钉钉媒体消息、飞书和 QQ 频道修复。
+- **2026-02-26** 🛡️ 会话中毒修复、WhatsApp 去重、Windows 路径保护、Mistral 兼容性。
+- **2026-02-25** 🧹 新的 Matrix 频道、更清晰的会话上下文、自动工作区模板同步。
+- **2026-02-24** 🚀 发布 **v0.1.4.post2** —— 一个以可靠性为重点的版本，具有重新设计的心跳、提示缓存优化和加固的提供商 & 频道稳定性。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.4.post2) 了解详细信息。
+- **2026-02-23** 🔧 虚拟工具调用心跳、提示缓存优化、Slack mrkdwn 修复。
+- **2026-02-22** 🛡️ Slack 线程隔离、Discord 输入修复、代理可靠性改进。
+- **2026-02-21** 🎉 发布 **v0.1.4.post1** —— 新提供商、跨频道媒体支持以及主要稳定性改进。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.4.post1) 了解详细信息。
+- **2026-02-20** 🐦 飞书现在接收用户的多媒体文件。底层内存更可靠。
+- **2026-02-19** ✨ Slack 现在发送文件、Discord 拆分长消息、子代理在 CLI 模式下工作。
+- **2026-02-18** ⚡️ nanobot 现在支持 VolcEngine、MCP 自定义认证头和 Anthropic 提示缓存。
+- **2026-02-17** 🎉 发布 **v0.1.4** —— MCP 支持、进度流、新提供商以及多个频道改进。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.4) 了解详细信息。
+- **2026-02-16** 🦞 nanobot 现在集成了一个 [ClawHub](https://clawhub.ai) 技能——搜索和安装公共代理技能。
+- **2026-02-15** 🔑 nanobot 现在支持带有 OAuth 登录支持的 OpenAI Codex 提供商。
+- **2026-02-14** 🔌 nanobot 现在支持 MCP！请参阅 [MCP 部分](./configuration.md#mcp-model-context-protocol) 了解详细信息。
+- **2026-02-13** 🎉 发布 **v0.1.3.post7** —— 包括安全加固和多项改进。**请升级到最新版本以解决安全问题**。请参阅 [release notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.3.post7) 了解更多详细信息。
+- **2026-02-12** 🧠 重新设计的内存系统——代码更少、更可靠。加入 [discussion](https://github.com/HKUDS/nanobot/discussions/566) 一起讨论！
+- **2026-02-11** ✨ 增强的 CLI 体验并添加了 MiniMax 支持！
+- **2026-02-10** 🎉 发布 **v0.1.3.post6** 带有改进！查看更新 [notes](https://github.com/HKUDS/nanobot/releases/tag/v0.1.3.post6) 和我们的 [roadmap](https://github.com/HKUDS/nanobot/discussions/431)。
+- **2026-02-09** 💬 添加了 Slack、Email 和 QQ 支持——nanobot 现在支持多个聊天平台！
+- **2026-02-08** 🔧 重构了提供商——添加新的 LLM 提供商现在只需要 2 个简单步骤！请查看 [此处](./configuration.md#providers)。
+- **2026-02-07** 🚀 发布 **v0.1.3.post5** 带有 Qwen 支持和几个关键改进！请查看 [此处](https://github.com/HKUDS/nanobot/releases/tag/v0.1.3.post5) 了解详细信息。
+- **2026-02-06** ✨ 添加了 Moonshot/Kimi 提供商、Discord 集成和增强的安全加固！
+- **2026-02-05** ✨ 添加了飞书频道、DeepSeek 提供商和增强的计划任务支持！
+- **2026-02-04** 🚀 发布 **v0.1.3.post4** 带有多提供商 & Docker 支持！请查看 [此处](https://github.com/HKUDS/nanobot/releases/tag/v0.1.3.post4) 了解详细信息。
+- **2026-02-03** ⚡ 集成了 vLLM 用于本地 LLM 支持并改进了自然语言任务调度！
+- **2026-02-02** 🎉 nanobot 正式发布！欢迎尝试 🐈 nanobot！

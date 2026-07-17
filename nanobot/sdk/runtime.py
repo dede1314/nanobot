@@ -1,4 +1,8 @@
-"""Runtime helpers for SDK calls."""
+"""Runtime helpers for SDK calls.
+
+这里把 SDK 参数转换为 AgentLoop.process_direct 所需的关键字参数，并在入口处校验
+互斥选项，避免 SDK 与 CLI 产生不同的运行语义。
+"""
 
 from __future__ import annotations
 

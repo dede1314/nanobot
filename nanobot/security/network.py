@@ -1,4 +1,8 @@
-"""Network security utilities — SSRF protection and internal URL detection."""
+"""Network security utilities — SSRF protection and internal URL detection.
+
+所有 Agent 发起的网络访问都应经过这里：先解析域名，再检查最终 IP 是否为回环、
+私网、链路本地或云元数据地址。SSRF 防护是工具能力的硬边界，不是普通重试错误。
+"""
 
 from __future__ import annotations
 
@@ -76,6 +80,8 @@ def _is_private(addr: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
 def resolve_url_target(url: str, *, allow_loopback: bool = False) -> tuple[bool, str, tuple[str, ...]]:
     """Validate a URL is safe to fetch: scheme, hostname, and resolved IPs.
 
+    不能只检查 URL 字符串；域名解析后的每个 IP 都必须再次经过网络策略校验。
+
     ``allow_loopback`` is intentionally narrow: it only permits literal
     loopback hosts (localhost, 127.0.0.0/8, ::1) when every resolved address is
     loopback. It does not allow RFC1918, link-local, metadata, or public DNS
@@ -120,7 +126,10 @@ def resolve_url_target(url: str, *, allow_loopback: bool = False) -> tuple[bool,
 
 
 def validate_url_target(url: str, *, allow_loopback: bool = False) -> tuple[bool, str]:
-    """Validate a URL is safe to fetch: scheme, hostname, and resolved IPs."""
+    """Validate a URL is safe to fetch: scheme, hostname, and resolved IPs.
+
+    这是面向工具层的简化结果，因此不暴露解析后的 IP 列表。
+    """
     ok, error, _ = resolve_url_target(url, allow_loopback=allow_loopback)
     return ok, error
 

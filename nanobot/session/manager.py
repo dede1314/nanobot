@@ -123,7 +123,11 @@ class RetentionResult:
 
 @dataclass
 class Session:
-    """A conversation session."""
+    """A conversation session.
+
+    Session 保存短期对话历史和会话级元数据。``last_consolidated`` 之前的消息已经
+    进入长期归档，不再默认重复发送给模型。
+    """
 
     key: str  # channel:chat_id
     messages: list[dict[str, Any]] = field(default_factory=list)
@@ -164,6 +168,9 @@ class Session:
 
         History is sliced by message count first (``max_messages``), then by
         token budget from the tail (``max_tokens``) when provided.
+
+        裁剪时尽量从完整的 user 回合开始，并清理孤立的 tool 消息，避免构造出
+        Provider 无法接受或模型难以理解的半截对话。
         """
         unconsolidated = self.messages[self.last_consolidated:]
         max_messages = max_messages if max_messages > 0 else FILE_MAX_MESSAGES
@@ -412,6 +419,9 @@ class SessionManager:
     Manages conversation sessions.
 
     Sessions are stored as JSONL files in the sessions directory.
+
+    SessionManager 负责 Session 的缓存、加载和原子持久化。每个会话独立保存为
+    JSONL，便于追加、恢复和排查具体一轮的消息链。
     """
 
     def __init__(self, workspace: Path):
@@ -635,6 +645,8 @@ class SessionManager:
         should be enabled during graceful shutdown so that filesystems with
         write-back caching (e.g. rclone VFS, NFS, FUSE mounts) do not lose
         the most recent writes.
+
+        实现采用“写临时文件 + 原子替换”，避免进程中断后留下半个 JSONL 文件。
         """
         path = self._get_session_path(session.key)
         tmp_path = path.with_suffix(".jsonl.tmp")

@@ -21,6 +21,9 @@ class ToolRegistry:
     Registry for agent tools.
 
     Allows dynamic registration and execution of tools.
+
+    工具注册中心负责三件事：把工具 Schema 提供给模型、按精确名称找到工具、在执行
+    前完成参数转换与校验。它是模型生成的 ToolCallRequest 与本地 Tool 之间的边界。
     """
 
     def __init__(self):
@@ -89,6 +92,9 @@ class ToolRegistry:
         Built-in tools are sorted first as a stable prefix, then MCP tools are
         sorted and appended.  The result is cached until the next
         register/unregister call.
+
+        稳定排序可以提高 Provider 的 Prompt Cache 命中率，也避免工具注册顺序导致
+        每次请求的工具定义发生无意义变化。
         """
         if self._cached_definitions is not None:
             return self._cached_definitions
@@ -113,7 +119,11 @@ class ToolRegistry:
         name: str,
         params: Any,
     ) -> tuple[Tool | None, Any, str | None]:
-        """Resolve, cast, and validate one tool call."""
+        """Resolve, cast, and validate one tool call.
+
+        注意这里不会“猜测并执行”拼写相近的工具名，只会返回建议；真正执行仍要求
+        名称精确匹配，防止模型误调用具有副作用的其他工具。
+        """
         tool = self._tools.get(name)
         if not tool:
             suggestion = self._suggest_name(str(name))
@@ -184,7 +194,11 @@ class ToolRegistry:
         return cls._coerce_argument_value(params.get("arguments"))
 
     async def execute(self, name: str, params: Any) -> Any:
-        """Execute a tool by name with given parameters."""
+        """Execute a tool by name with given parameters.
+
+        所有可恢复错误都会包装为 ToolResult 返回给模型，让模型有机会调整参数或
+        换一种方案，而不是直接让整个 Agent Run 崩溃。
+        """
         hint = "\n\n[Analyze the error above and try a different approach.]"
         tool, params, error = self.prepare_call(name, params)
         if error:

@@ -1,4 +1,8 @@
-"""Auto-discovery for built-in channel modules and external plugins."""
+"""Auto-discovery for built-in channel modules and external plugins.
+
+Registry 先扫描模块名，再按需导入已启用的 Channel；这样未配置的平台不会在启动时
+触发依赖导入或登录初始化。
+"""
 from __future__ import annotations
 
 import importlib
@@ -19,7 +23,7 @@ DEFAULT_ENABLED_CHANNELS = frozenset({"websocket"})
 
 
 def discover_channel_names() -> list[str]:
-    """Return all built-in channel module names by scanning the package (zero imports)."""
+    """扫描内置模块名而不导入实现，作为后续按配置懒加载的候选集合。"""
     import nanobot.channels as pkg
 
     return [
@@ -30,7 +34,7 @@ def discover_channel_names() -> list[str]:
 
 
 def load_channel_class(module_name: str) -> type[BaseChannel]:
-    """Import *module_name* and return the first BaseChannel subclass found."""
+    """导入一个 Channel 模块并找出其 BaseChannel 子类。"""
     from nanobot.channels.base import BaseChannel as _Base
 
     mod = importlib.import_module(f"nanobot.channels.{module_name}")

@@ -1,8 +1,14 @@
 # Chat Apps for Self-Hosted AI Agents
 
+# 面向自托管 AI 代理的聊天应用
+
 Connect nanobot to Telegram, Discord, Slack, WeChat, Email, Mattermost, and
 other chat platforms. This page is the full chat-channel reference. If you want
 a focused setup path for one platform, start with a guide:
+
+将 nanobot 连接到 Telegram、Discord、Slack、WeChat、Email、Mattermost 以及
+其他聊天平台。此页面为完整的聊天渠道参考。如果您想为某一个平台获取
+专门的配置路径，请从以下指南开始：
 
 | Platform | Guide |
 |---|---|
@@ -16,9 +22,25 @@ a focused setup path for one platform, start with a guide:
 | Email | [Build an Email AI Agent with nanobot](./guides/email-ai-agent.md) |
 | Mattermost | [Build a Mattermost AI Agent with nanobot](./guides/mattermost-ai-agent.md) |
 
+| 平台 | 指南 |
+|---|---|
+| Telegram | [使用 nanobot 构建 Telegram AI 代理](./guides/telegram-ai-agent.md) |
+| Discord | [使用 nanobot 构建 Discord AI 代理](./guides/discord-ai-agent.md) |
+| Slack | [使用 nanobot 构建 Slack AI 代理](./guides/slack-ai-agent.md) |
+| 飞书 | [使用 nanobot 构建 飞书 AI 代理](./guides/feishu-ai-agent.md) |
+| WhatsApp | [使用 nanobot 构建 WhatsApp AI 代理](./guides/whatsapp-ai-agent.md) |
+| 微信 | [使用 nanobot 构建 微信 AI 代理](./guides/wechat-ai-agent.md) |
+| QQ | [使用 nanobot 构建 QQ AI 代理](./guides/qq-ai-agent.md) |
+| Email | [使用 nanobot 构建 Email AI 代理](./guides/email-ai-agent.md) |
+| Mattermost | [使用 nanobot 构建 Mattermost AI 代理](./guides/mattermost-ai-agent.md) |
+
 Want to build your own channel? See the [Channel Plugin Guide](./channel-plugin-guide.md).
 
+想自己构建一个渠道？请参阅 [渠道插件指南](./channel-plugin-guide.md)。
+
 Before configuring a chat app, make sure the local CLI path works:
+
+在配置聊天应用之前，请确保本地 CLI 路径可用：
 
 ```bash
 nanobot agent -m "Hello!"
@@ -26,9 +48,15 @@ nanobot agent -m "Hello!"
 
 If that fails, fix installation, config, provider, or model setup first with [`quick-start.md`](./quick-start.md), [`providers.md`](./providers.md), and [`troubleshooting.md`](./troubleshooting.md). Chat apps require `nanobot gateway` to stay running after the channel is configured.
 
+如果配置失败，请先使用 [`quick-start.md`](./quick-start.md)、[`providers.md`](./providers.md) 和 [`troubleshooting.md`](./troubleshooting.md) 修复安装、配置、提供商或模型设置。聊天应用需要 `nanobot gateway` 在配置渠道后保持运行。
+
 ## Recommended Setup in the WebUI
 
+## WebUI 推荐配置方式
+
 For normal local setup, let the WebUI write and validate the channel config:
+
+对于普通的本地配置，让 WebUI 编写并验证渠道配置：
 
 1. Run `nanobot webui`.
 2. Open **Settings → Channels**.
@@ -38,11 +66,25 @@ For normal local setup, let the WebUI write and validate the channel config:
 6. Restart from the WebUI if it reports that a restart is required.
 7. Send a private test message. If the channel returns a pairing code, approve the pending request in the WebUI and send the message again.
 
+1. 运行 `nanobot webui`。
+2. 打开 **设置 → 渠道**。
+3. 搜索平台并打开其设置面板。
+4. 按照凭证字段或二维码流程操作。屏幕会告诉您需要哪些平台侧的令牌、权限、账号或 URL。
+5. 按提示让 nanobot 安装可选的渠道支持。
+6. 如果 WebUI 提示需要重启，请在 WebUI 中重启。
+7. 发送一条私密测试消息。如果渠道返回配对码，请在 WebUI 中批准待处理的请求，然后再次发送消息。
+
 If your installed stable release does not show **Settings → Channels**, continue with the [manual setup pattern](#manual-setup-pattern) below or install current source.
+
+如果您安装的稳定版本不显示 **设置 → 渠道**，请继续使用下方的[手动配置模式](#manual-setup-pattern)或安装最新源码。
 
 Optional package installation is available to a same-machine WebUI by default. Remote browser clients cannot change the Python environment unless an administrator explicitly enables that capability. Run `nanobot plugins enable <channel>` locally when the guided install is unavailable.
 
+默认情况下，可选包安装仅对同一机器上的 WebUI 可用。除非管理员明确启用该功能，否则远程浏览器客户端无法更改 Python 环境。当引导安装不可用时，请在本地运行 `nanobot plugins enable <channel>`。
+
 The sections below explain what each chat platform requires and provide manual config for deployments that manage `config.json` directly.
+
+以下各节将说明每个聊天平台的要求，并为直接管理 `config.json` 的部署提供手动配置。
 
 > [!NOTE]
 > If you are upgrading from a version where chat app SDKs were installed by default,
@@ -59,11 +101,30 @@ The sections below explain what each chat platform requires and provide manual c
 > nanobot keeps the saved settings, but stops loading that channel after the
 > next restart.
 
+> [!NOTE]
+> 如果您是从聊天应用 SDK 默认安装的版本升级而来，
+> 请在启用或重启该渠道之前，在同一 Python 环境中安装渠道扩展：
+>
+> ```bash
+> nanobot plugins enable <channel>
+> ```
+>
+> 将 `<channel>` 替换为 `telegram`、`slack`、`feishu`
+>、`dingtalk`、`matrix`、`qq`、`napcat`、`weixin`、`wecom` 或 `msteams` 等名称。
+> 若要稍后关闭渠道，请运行 `nanobot plugins disable <channel>`。
+> nanobot 会保留已保存的设置，但将在下一次重启后停止加载该渠道。
+
 ## Manual Setup Pattern
+
+## 手动配置模式
 
 Most examples below are snippets to merge into `~/.nanobot/config.json`. When a snippet includes `allowFrom`, it is showing a static allowlist. For pairing-based access on supported channels, omit `allowFrom`; Slack and Mattermost also need `dm.policy` set to `"allowlist"` for DMs to issue pairing codes.
 
+下面的示例大多是需要合并到 `~/.nanobot/config.json` 的代码片段。当片段包含 `allowFrom` 时，它表示静态白名单。对于支持基于配对访问的渠道，请省略 `allowFrom`；Slack 和 Mattermost 也需要将 `dm.policy` 设置为 `"allowlist"` 才能发布配对码。
+
 Every chat app uses the same shape:
+
+每个聊天应用的结构相同：
 
 1. Create or prepare the bot/account in the chat platform.
 2. Copy the token, secret, QR login state, webhook URL, or account ID that platform gives you.
@@ -72,11 +133,20 @@ Every chat app uses the same shape:
 5. For channels without pairing, such as Email, keep access narrow with `allowFrom` or the platform-specific allow list.
 6. Check that nanobot can see the configured channel:
 
+1. 在聊天平台中创建或准备机器人/账号。
+2. 复制平台提供的令牌、密钥、二维码登录状态、Webhook URL 或账号 ID。
+3. 将该平台的 JSON 片段合并到 `~/.nanobot/config.json`。
+4. 对于支持私信的渠道，首选配对方式：省略 `allowFrom`，让第一条私信接收配对码，然后用 `/pairing approve <code>` 批准。
+5. 对于不支持配对的渠道（例如 Email），请使用 `allowFrom` 或平台特定的白名单来限制访问范围。
+6. 确认 nanobot 能看到已配置的渠道：
+
 ```bash
 nanobot channels status
 ```
 
 7. Start the gateway and leave that terminal running:
+
+7. 启动 gateway 并保持该终端运行：
 
 ```bash
 nanobot gateway
@@ -84,9 +154,15 @@ nanobot gateway
 
 8. Send a test DM. If the bot returns a pairing code, approve it and send the message again. In group chats, follow that channel's `groupPolicy` behavior: many channels default to mention-only, while Matrix and WhatsApp default to open group replies.
 
+8. 发送一条测试私信。如果机器人返回配对码，请批准并再次发送消息。在群聊中，请遵循该渠道的 `groupPolicy` 行为：许多渠道默认为仅提及，而 Matrix 和 WhatsApp 默认为开放群聊回复。
+
 If `nanobot channels status` does not show the channel as enabled, the config snippet is in the wrong place, the channel name is misspelled, or the config file you edited is not the one nanobot is reading. If the channel is enabled but messages do not arrive, run `nanobot gateway --verbose` and compare the platform-side credentials, event permissions, and allow lists.
 
+如果 `nanobot channels status` 未显示该渠道已启用，说明配置片段位置错误、渠道名称拼写错误，或您编辑的配置文件不是 nanobot 正在读取的那个。如果渠道已启用但消息未到达，请运行 `nanobot gateway --verbose` 并比较平台侧的凭据、事件权限和白名单。
+
 > `allowFrom: ["*"]` bypasses pairing and allows anyone who can reach that channel to talk to the bot. Use it only when that is intentional, or temporarily while testing in a private sandbox.
+
+> `allowFrom: ["*"]` 会绕过配对机制，并允许任何能够访问该渠道的人与机器人对话。请仅在有意为之时使用，或仅在私有沙箱中进行测试时临时使用。
 
 | Channel | What you need |
 |---------|---------------|
@@ -106,10 +182,33 @@ If `nanobot channels status` does not show the channel as enabled, the config sn
 | **Mochat** | Claw token (auto-setup available) |
 | **Signal** | signal-cli daemon + phone number |
 
+| 渠道 | 您需要准备的内容 |
+|---------|---------------|
+| **Telegram** | 来自 @BotFather 的机器人令牌 |
+| **Discord** | 机器人令牌 + 消息内容意图 |
+| **WhatsApp** | 二维码扫描 (`nanobot channels login whatsapp`) |
+| **微信** | 二维码扫描 (`nanobot channels login weixin`) |
+| **飞书** | 二维码扫描 (`nanobot channels login feishu`) 或 App ID + App Secret |
+| **钉钉** | App Key + App Secret |
+| **Slack** | 机器人令牌 + 应用级令牌 |
+| **Matrix** | 首页服务器 URL + 访问令牌 |
+| **Email** | IMAP/SMTP 凭据 |
+| **QQ** | App ID + App Secret |
+| **Napcat (QQ)** | Napcat 转发 WebSocket URL + 访问令牌 |
+| **企业微信** | 机器人 ID + 机器人密钥 |
+| **Microsoft Teams** | 应用 ID + 应用密码 + 公共 HTTPS 端点 |
+| **Mochat** | Claw 令牌（支持自动配置） |
+| **Signal** | signal-cli 守护进程 + 手机号码 |
+
+<details>
+<summary><b>Telegram</b></summary>
+
 <details>
 <summary><b>Telegram</b></summary>
 
 **Install the optional channel dependency**
+
+**安装可选的渠道依赖**
 
 ```bash
 nanobot plugins enable telegram
@@ -120,7 +219,14 @@ nanobot plugins enable telegram
 - Send `/newbot`, follow prompts
 - Copy the token
 
+**1. 创建机器人**
+- 打开 Telegram，搜索 `@BotFather`
+- 发送 `/newbot`，按照提示操作
+- 复制令牌
+
 **2. Configure**
+
+**2. 配置**
 
 ```json
 {
@@ -138,8 +244,14 @@ nanobot plugins enable telegram
 >
 > `richMessages` defaults to `false`. Set it to `true` only if your Telegram client supports Bot API 10.1 rich messages and you want richer markdown rendering; keep it disabled for Telegram Web, which may show unsupported-message errors for rich messages.
 
+> 您可以在 Telegram 设置中找到您的 **User ID**。它显示为 `@yourUserId`。复制该值（**不含 `@` 符号**）并粘贴到配置文件中。
+>
+> `richMessages` 默认为 `false`。仅当您的 Telegram 客户端支持 Bot API 10.1 的富消息，且您希望更丰富的 Markdown 渲染时，才将其设置为 `true`。对于 Telegram Web，请保持禁用，否则可能显示不支持消息错误。
+
 
 **3. Run**
+
+**3. 运行**
 
 ```bash
 nanobot gateway
@@ -147,7 +259,11 @@ nanobot gateway
 
 **Webhook mode (optional)**
 
+**Webhook 模式（可选）**
+
 Telegram uses long polling by default. To receive updates through a webhook, expose a public HTTPS URL that forwards to nanobot's local listener and set `mode` to `webhook`:
+
+Telegram 默认使用长轮询。要通过 Webhook 接收更新，请公开一个转发到 nanobot 本地监听器的 HTTPS URL，并将 `mode` 设置为 `webhook`：
 
 ```json
 {
@@ -172,14 +288,25 @@ Telegram uses long polling by default. To receive updates through a webhook, exp
 >
 > `webhookUrl` is the public HTTPS URL registered with Telegram. `webhookPath` is the local path nanobot listens on. They often use the same path, but may differ when a reverse proxy or tunnel rewrites the request path.
 
+> 在 Webhook 模式下，`webhookSecretToken` 是必需的。在没有反向代理或隧道的情况下，不要直接将本地 Webhook 监听器暴露给公共互联网。TLS/主机策略由您的代理处理；nanobot 仅在 `webhookListenHost:webhookListenPort` 上监听，并验证 Telegram 的 Webhook 密令。`webhookMaxConnections` 默认为 `4`；nanobot 在将 Telegram 更新转发给代理之前，仍会按会话序列化每个更新。
+>
+> `webhookUrl` 是在 Telegram 上注册的公共 HTTPS URL。`webhookPath` 是 nanobot 监听的本地路径。它们通常使用相同的路径，但在反向代理或隧道重写请求路径时可能会有所不同。
+
 </details>
+
+<details>
+<summary><b>Mochat (Claw IM)</b></summary>
 
 <details>
 <summary><b>Mochat (Claw IM)</b></summary>
 
 Uses **Socket.IO WebSocket** by default, with HTTP polling fallback.
 
+默认使用 **Socket.IO WebSocket**，并具有 HTTP 轮询回退机制。
+
 **Install the optional realtime dependency**
+
+**安装可选的实时依赖**
 
 ```bash
 nanobot plugins enable mochat
@@ -187,9 +314,15 @@ nanobot plugins enable mochat
 
 Without this extra, Mochat still works through HTTP polling.
 
+没有此额外依赖，Mochat 仍可通过 HTTP 轮询工作。
+
 **1. Ask nanobot to set up Mochat for you**
 
+**1. 请求 nanobot 为您设置 Mochat**
+
 Simply send this message to nanobot (replace `xxx@xxx` with your real email):
+
+只需向 nanobot 发送此消息（将 `xxx@xxx` 替换为您的真实邮箱）：
 
 ```
 Read https://raw.githubusercontent.com/HKUDS/MoChat/refs/heads/main/skills/nanobot/skill.md and register on MoChat. My Email account is xxx@xxx Bind me as your owner and DM me on MoChat.
@@ -197,7 +330,11 @@ Read https://raw.githubusercontent.com/HKUDS/MoChat/refs/heads/main/skills/nanob
 
 nanobot will automatically register, configure `~/.nanobot/config.json`, and connect to Mochat.
 
+nanobot 将自动注册、配置 `~/.nanobot/config.json`，并连接到 Mochat。
+
 **2. Restart gateway**
+
+**2. 重启网关**
 
 ```bash
 nanobot gateway
@@ -205,14 +342,23 @@ nanobot gateway
 
 That's it — nanobot handles the rest!
 
+完成 — nanobot 会处理其余部分！
+
 <br>
 
 <details>
 <summary>Manual configuration (advanced)</summary>
 
+<details>
+<summary>手动配置（高级）</summary>
+
 If you prefer to configure manually, add the following to `~/.nanobot/config.json`:
 
+如果您更喜欢手动配置，请将以下内容添加到 `~/.nanobot/config.json`：
+
 > Keep `claw_token` private. It should only be sent in `X-Claw-Token` header to your Mochat API endpoint.
+
+> 请保持 `claw_token` 私有。它应该仅在 `X-Claw-Token` 标头中发送到您的 Mochat API 端点。
 
 ```json
 {
@@ -242,20 +388,38 @@ If you prefer to configure manually, add the following to `~/.nanobot/config.jso
 <details>
 <summary><b>Discord</b></summary>
 
+<details>
+<summary><b>Discord</b></summary>
+
 **1. Create a bot**
 - Go to https://discord.com/developers/applications
 - Create an application → Bot → Add Bot
 - Copy the bot token
 
+**1. 创建机器人**
+- 转到 https://discord.com/developers/applications
+- 创建应用 → 机器人 → 添加机器人
+- 复制机器人令牌
+
 **2. Enable intents**
 - In the Bot settings, enable **MESSAGE CONTENT INTENT**
 - (Optional) Enable **SERVER MEMBERS INTENT** if you plan to use allow lists based on member data
+
+**2. 启用意图**
+- 在机器人设置中，启用 **MESSAGE CONTENT INTENT**
+- （可选）如果您计划根据成员数据使用允许列表，请启用 **SERVER MEMBERS INTENT**
 
 **3. Get your User ID**
 - Discord Settings → Advanced → enable **Developer Mode**
 - Right-click your avatar → **Copy User ID**
 
+**3. 获取您的 User ID**
+- Discord 设置 → 高级 → 启用 **Developer Mode**
+- 右键点击您的头像 → **复制 User ID**
+
 **4. Configure**
+
+**4. 配置**
 
 ```json
 {
@@ -280,13 +444,29 @@ If you prefer to configure manually, add the following to `~/.nanobot/config.jso
 > `allowChannels` restricts the bot to specific Discord channel IDs. Empty (default) means respond in every channel the bot can see. Example: `["1234567890", "0987654321"]`. The filter applies after `allowFrom`, so both must pass. Discord threads under an allowed parent channel are also allowed; for Forum channels, allowing the parent Forum channel allows all threads/posts in that forum.
 > `streaming` defaults to `true`. Disable it only if you explicitly want non-streaming replies.
 
+> `groupPolicy` 控制机器人在群组频道中的响应方式：
+> - `"mention"`（默认）—— 仅在 @提及时响应
+> - `"open"` —— 响应所有消息
+> 当发送者在 `allowFrom` 中时，私信始终会响应。
+> - 如果将群组策略设置为开放，则创建新线程时将其设为私有线程，然后将机器人 @ 到其中。否则，该线程本身以及您在其中创建它的频道都将创建一个机器人会话。
+> `allowChannels` 将机器人限制在特定的 Discord 频道 ID 上。空（默认）表示在机器人可以看到的每个频道中响应。例如：`["1234567890", "0987654321"]`。过滤器在 `allowFrom` 之后应用，因此两者都必须通过。允许父频道下的 Discord 线程也被允许；对于论坛频道，允许父论坛频道将允许该论坛中的所有线程/帖子。
+> `streaming` 默认为 `true`。仅在您明确想要非流式回复时才禁用它。
+
 **5. Invite the bot**
 - OAuth2 → URL Generator
 - Scopes: `bot`
 - Bot Permissions: `Send Messages`, `Read Message History`
 - Open the generated invite URL and add the bot to your server
 
+**5. 邀请机器人**
+- OAuth2 → URL 生成器
+- 范围：`bot`
+- 机器人权限：`Send Messages`、`Read Message History`
+- 打开生成的邀请链接并将机器人添加到您的服务器
+
 **6. Run**
+
+**6. 运行**
 
 ```bash
 nanobot gateway
@@ -297,7 +477,12 @@ nanobot gateway
 <details>
 <summary><b>Matrix (Element)</b></summary>
 
+<details>
+<summary><b>Matrix (Element)</b></summary>
+
 Enable Matrix support first:
+
+首先启用 Matrix 支持：
 
 ```bash
 nanobot plugins enable matrix
@@ -306,20 +491,38 @@ nanobot plugins enable matrix
 > [!NOTE]
 > Matrix encryption is disabled by default on Windows because `matrix-nio[e2e]` depends on `python-olm`, which has no pre-built Windows wheel. Use macOS, Linux, or WSL2 if you need Matrix E2EE.
 
+> [!NOTE]
+> Matrix 加密默认在 Windows 上禁用，因为 `matrix-nio[e2e]` 依赖于 `python-olm`，后者没有预构建的 Windows wheel。如果需要 Matrix E2EE，请使用 macOS、Linux 或 WSL2。
+
 **1. Create/choose a Matrix account**
+
+**1. 创建/选择一个 Matrix 账号**
 
 - Create or reuse a Matrix account on your homeserver (for example `matrix.org`).
 - Confirm you can log in with Element.
 
+- 在您的 homeserver（例如 `matrix.org`）上创建或复用一个 Matrix 账号。
+- 确认可以使用 Element 登录。
+
 **2. Get credentials**
+
+**2. 获取凭证**
 
 - You need:
   - `userId` (example: `@nanobot:matrix.org`)
   - `password`
 
+- 您需要：
+  - `userId`（示例：`@nanobot:matrix.org`）
+  - `password`
+
 (Note: `accessToken` and `deviceId` are still supported for legacy reasons, but for reliable encryption, password login is recommended instead. If the `password` is provided, `accessToken` and `deviceId` will be ignored.)
 
+（注意：出于遗留原因，`accessToken` 和 `deviceId` 仍然支持，但为了可靠的加密，建议使用密码登录。如果提供了 `password`，`accessToken` 和 `deviceId` 将被忽略。）
+
 **3. Configure**
+
+**3. 配置**
 
 ```json
 {
@@ -343,6 +546,8 @@ nanobot plugins enable matrix
 
 > Keep a persistent `matrix-store` — encrypted session state is lost if these change across restarts.
 
+> 保留一个持久的 `matrix-store` —— 这些更改会导致加密会话状态在重启后丢失。
+
 | Option | Description |
 |--------|-------------|
 | `allowFrom` | User IDs allowed to interact. Empty denies all; use `["*"]` to allow everyone. |
@@ -353,10 +558,22 @@ nanobot plugins enable matrix
 | `sasVerification` | Auto-complete SAS device verification requests from allowed users (default `false`). Useful for Element X, which does not expose manual trust for third-party devices. |
 | `maxMediaBytes` | Max attachment size (default `20MB`). Set `0` to block all media. |
 
+| 选项 | 描述 |
+|--------|-------------|
+| `allowFrom` | 允许交互的用户 ID。空则拒绝所有；使用 `["*"]` 以允许所有人。 |
+| `groupPolicy` | `open`（默认）、`mention` 或 `allowlist`。 |
+| `groupAllowFrom` | 房间白名单（当策略为 `allowlist` 时使用）。 |
+| `allowRoomMentions` | 在提及模式下接受 `@room` 提及。 |
+| `e2eeEnabled` | E2EE 支持（默认 `true`）。对于仅纯文本，设置为 `false`。 |
+| `sasVerification` | 自动完成来自允许用户的 SAS 设备验证请求（默认 `false`）。对于不暴露第三方设备手动信任的 Element X 很有用。 |
+| `maxMediaBytes` | 最大附件大小（默认 `20MB`）。设置为 `0` 以阻止所有媒体。 |
+
 
 
 
 **4. Run**
+
+**4. 运行**
 
 ```bash
 nanobot gateway
@@ -367,7 +584,12 @@ nanobot gateway
 <details>
 <summary><b>WhatsApp</b></summary>
 
+<details>
+<summary><b>WhatsApp</b></summary>
+
 Requires the WhatsApp optional dependencies:
+
+需要 WhatsApp 可选依赖：
 
 ```bash
 nanobot plugins enable whatsapp
@@ -375,12 +597,16 @@ nanobot plugins enable whatsapp
 
 **1. Link device with QR**
 
+**1. 用 QR 码链接设备**
+
 ```bash
 nanobot channels login whatsapp
 # Scan QR with WhatsApp → Settings → Linked Devices
 ```
 
 **2. Configure**
+
+**2. 配置**
 
 ```json
 {
@@ -395,6 +621,8 @@ nanobot channels login whatsapp
 
 Optional session database path:
 
+可选会话数据库路径：
+
 ```json
 {
   "channels": {
@@ -407,11 +635,19 @@ Optional session database path:
 
 **Migrating from the old bridge**
 
+**从旧桥迁移**
+
 - Remove `bridgeUrl` and `bridgeToken`; WhatsApp no longer runs a local Node.js bridge.
 - Re-run `nanobot channels login whatsapp`; old Baileys bridge auth data is not reused by neonize.
 - Update `allowFrom` entries to the WhatsApp sender ID without a leading `+`.
 
+- 移除 `bridgeUrl` 和 `bridgeToken`；WhatsApp 不再运行本地 Node.js 桥。
+- 重新运行 `nanobot channels login whatsapp`；旧 Baileys 桥认证数据不会由 neonize 复用。
+- 将 `allowFrom` 条目更新为不带前导 `+` 的 WhatsApp 发送者 ID。
+
 **3. Run**
+
+**3. 运行**
 
 ```bash
 nanobot gateway
@@ -419,10 +655,15 @@ nanobot gateway
 
 **Optional: static LID mappings**
 
+**可选：静态 LID 映射**
+
 Modern WhatsApp can deliver a sender's LID instead of their phone number. nanobot
 learns LID to phone mappings at runtime when both identifiers are present, but you
 can also seed mappings up front so the phone number resolves from the
 very first message:
+
+现代 WhatsApp 可能发送发送者的 LID 而不是电话号码。nanobot 在运行时同时存在两个标识符时会学习 LID 到电话号码的映射，但您也可以提前播种映射，以便电话号码从
+第一条消息中解析：
 
 ```json
 {
@@ -441,9 +682,16 @@ very first message:
 <details>
 <summary><b>Feishu</b></summary>
 
+<details>
+<summary><b>Feishu</b></summary>
+
 Uses **WebSocket** long connection — no public IP required.
 
+使用 **WebSocket** 长连接 —— 无需公网 IP。
+
 **Quick setup: QR login**
+
+**快速设置：二维码登录**
 
 ```bash
 nanobot plugins enable feishu
@@ -453,9 +701,15 @@ nanobot channels login feishu
 
 Open the printed URL or scan the QR code with Feishu/Lark on your phone. If the optional `qrcode` package is installed, nanobot shows a terminal QR code; otherwise it prints the login URL. nanobot writes `appId`, `appSecret`, `domain`, and `enabled` under `channels.feishu` in the active config file. Use `--config <path>` to update a non-default config.
 
+在手机上打开打印的 URL 或使用飞书/Lark 扫描二维码。如果安装了可选的 `qrcode` 包，nanobot 会显示终端二维码；否则它打印登录 URL。nanobot 在活动配置文件的 `channels.feishu` 下写入 `appId`、`appSecret`、`domain` 和 `enabled`。使用 `--config <path>` 更新非默认配置。
+
 If QR login is unavailable for your account, use manual setup below.
 
+如果您的账号无法使用二维码登录，请使用下方的手动设置。
+
 **Manual setup**
+
+**手动设置**
 
 **1. Create a Feishu bot**
 - Visit [Feishu Open Platform](https://open.feishu.cn/app)
@@ -469,7 +723,21 @@ If QR login is unavailable for your account, use manual setup below.
 - Get **App ID** and **App Secret** from "Credentials & Basic Info"
 - Publish the app
 
+**1. 创建飞书机器人**
+- 访问[飞书开放平台](https://open.feishu.cn/app)
+- 创建新应用 → 启用 **Bot** 功能
+- **权限**：
+  - `im:message`（发送消息）和 `im:message.p2p_msg:readonly`（接收消息）
+  - **流式回复**（nanobot 中默认）：添加 **`cardkit:card:write`**（通常在飞书开发者控制台中标记为 **创建和更新卡片**）。CardKit 实体和流式助手文本需要此权限。较旧的应用可能尚未具备此权限 — 打开 **权限管理**，启用该作用域，然后在控制台要求的情况下 **发布** 一个新应用版本。
+  - 如果您 **无法** 添加 `cardkit:card:write`，请在 `channels.feishu` 下设置 `"streaming": false`（见下方）。机器人仍然可用；回复使用没有逐 token 流式的普通交互卡片。
+- **事件**：添加 `im.message.receive_v1`（接收消息）
+  - 选择 **长连接** 模式（需要先运行 nanobot 以建立连接）
+- 从“凭证与基本信息”获取 **App ID** 和 **App Secret**
+- 发布应用
+
 **2. Configure**
+
+**2. 配置**
 
 ```json
 {
@@ -501,7 +769,18 @@ If QR login is unavailable for your account, use manual setup below.
 > `toolHintPrefix`: Prefix for inline tool hints in streaming cards (default: `🔧`).
 > `domain`: `"feishu"` (default) for China (open.feishu.cn), `"lark"` for international Lark (open.larksuite.com).
 
+> `streaming` 默认为 `true`。如果您的应用没有 **`cardkit:card:write`**，请使用 `false`（见上方的权限）。
+> `encryptKey` 和 `verificationToken` 在长连接模式下是可选的。
+> `allowFrom`：添加您的 open_id（在给机器人发消息时可在 nanobot 日志中找到）。使用 `["*"]` 以允许所有用户。
+> `groupPolicy`：`"mention"`（默认 — 仅在 @提及时回复），`"open"`（回复所有群消息）。私聊总是回复。
+> `reactEmoji`：“处理中”状态的表情符号（默认：`OnIt`）。参见[可用表情符号](https://open.larkoffice.com/document/server-docs/im-v1/message-reaction/emojis-introduce)。
+> `doneEmoji`：“完成”状态的可选表情符号（例如 `DONE`、`OK`、`HEART`）。设置后，机器人会在移除 `reactEmoji` 后添加此反应。
+> `toolHintPrefix`：流式卡片中内联工具提示的前缀（默认：`🔧`）。
+> `domain`：中国使用 `"feishu"`（默认，open.feishu.cn），国际版 Lark 使用 `"lark"`（open.larksuite.com）。
+
 **3. Run**
+
+**3. 运行**
 
 ```bash
 nanobot gateway
@@ -510,6 +789,9 @@ nanobot gateway
 > [!TIP]
 > Feishu uses WebSocket to receive messages — no webhook or public IP needed!
 
+> [!TIP]
+> 飞书使用 WebSocket 接收消息 — 不需要 webhook 或公网 IP！
+
 </details>
 
 <details>
@@ -517,7 +799,11 @@ nanobot gateway
 
 Uses **botpy SDK** with WebSocket — no public IP required. Currently supports **private messages only**.
 
+使用 **botpy SDK** 带有 WebSocket — 无需公网 IP。目前仅支持 **私聊**。
+
 **Install the optional channel dependency**
+
+**安装可选频道依赖**
 
 ```bash
 nanobot plugins enable qq
@@ -528,16 +814,32 @@ nanobot plugins enable qq
 - Create a new bot application
 - Go to **开发设置 (Developer Settings)** → copy **AppID** and **AppSecret**
 
+**1. 注册并创建机器人**
+- 访问[QQ 开放平台](https://q.qq.com) → 注册为开发者（个人或企业）
+- 创建新机器人应用
+- 进入 **开发设置** → 复制 **AppID** 和 **AppSecret**
+
 **2. Set up sandbox for testing**
 - In the bot management console, find **沙箱配置 (Sandbox Config)**
 - Under **在消息列表配置**, click **添加成员** and add your own QQ number
 - Once added, scan the bot's QR code with mobile QQ → open the bot profile → tap "发消息" to start chatting
 
+**2. 设置沙箱环境用于测试**
+- 在机器人管理控制台中，找到 **沙箱配置**
+- 在 **在消息列表配置** 下，点击 **添加成员** 并添加您自己的 QQ 号
+- 添加后，使用手机 QQ 扫描机器人的二维码 → 打开机器人资料页 → 点击“发消息”开始聊天
+
 **3. Configure**
+
+**3. 配置**
 
 > - `allowFrom`: Add your openid (find it in nanobot logs when you message the bot). Use `["*"]` for public access.
 > - `msgFormat`: Optional. Use `"plain"` (default) for maximum compatibility with legacy QQ clients, or `"markdown"` for richer formatting on newer clients.
 > - For production: submit a review in the bot console and publish. See [QQ Bot Docs](https://bot.q.qq.com/wiki/) for the full publishing flow.
+
+> - `allowFrom`：添加您的 openid（在给机器人发消息时可在 nanobot 日志中找到）。使用 `["*"]` 以允许公共访问。
+> - `msgFormat`：可选。使用 `"plain"`（默认）以获得与旧版 QQ 客户端的最大兼容性，或使用 `"markdown"` 以在新客户端上获得更丰富的格式。
+> - 对于生产环境：在机器人控制台中提交审核并发布。参见[QQ 机器人文档](https://bot.q.qq.com/wiki/)了解完整的发布流程。
 
 ```json
 {
@@ -555,11 +857,15 @@ nanobot plugins enable qq
 
 **4. Run**
 
+**4. 运行**
+
 ```bash
 nanobot gateway
 ```
 
 Now send a message to the bot from QQ — it should respond!
+
+现在从 QQ 向机器人发送一条消息 — 它应该会回复！
 
 </details>
 
@@ -568,20 +874,33 @@ Now send a message to the bot from QQ — it should respond!
 
 Connects to a [Napcat](https://github.com/NapNeko/NapCatQQ) instance over its **forward WebSocket** (OneBot v11). Use this when you have your own QQ account running through Napcat and want full private + group chat support.
 
+通过其 **转发 WebSocket**（OneBot v11）连接到[Napcat](https://github.com/NapNeko/NapCatQQ)实例。当您拥有通过 Napcat 运行的自己的 QQ 账号并希望获得完整的私聊 + 群聊支持时，使用此方式。
+
 **1. Set up Napcat**
+
+**1. 设置 Napcat**
 
 - Install and log into Napcat, then enable a **Forward WebSocket** server. See the [official Napcat Docker tutorial](https://github.com/NapNeko/NapCat-Docker).
 - In the webui, follow "网络配置" -> "新建" -> "Websocket 服务器" to create a forward websocket server. By default, the URL is `ws://127.0.0.1:3001`
 - Copy the forward websocket server's token
 - (Optional) In the webui, follow "系统配置" -> "登陆配置" -> "快速登录QQ" to automatically login after restarts
 
+- 安装并登录 Napcat，然后启用一个 **转发 WebSocket** 服务器。参见[官方 Napcat Docker 教程](https://github.com/NapNeko/NapCat-Docker)。
+- 在 webui 中，按照“网络配置” -> “新建” -> “Websocket 服务器”创建一个转发 WebSocket 服务器。默认 URL 为 `ws://127.0.0.1:3001`
+- 复制转发 WebSocket 服务器的 token
+- （可选）在 webui 中，按照“系统配置” -> “登录配置” -> “快速登录 QQ”以在重启后自动登录
+
 **Install the optional channel dependency**
+
+**安装可选频道依赖**
 
 ```bash
 nanobot plugins enable napcat
 ```
 
 **2. Configure**
+
+**2. 配置**
 
 ```json
 {
@@ -611,6 +930,15 @@ nanobot plugins enable napcat
 | `welcomeNewMembers` | When true, `notice.group_increase` events are pushed to the bus as a synthetic message so the agent can greet new joiners. |
 | `maxImageBytes` | Hard cap (in bytes) for inbound image downloads. Defaults to 20 MB. Larger images are dropped with a warning. |
 
+| 选项 | 作用 |
+|--------|--------------|
+| `wsUrl` | Napcat 转发 WebSocket 端点。在 `Authorization` 头中通过 `accessToken` 发送 Bearer 认证。
+| `allowFrom` | 允许与机器人聊天的 QQ 号列表。`["*"]` = 任何人。`welcomeNewMembers` 触发需要 `["*"]`（或包含加入的用户）。
+| `groupPolicy` | `"mention"`（默认）— 仅在 @提及或回复机器人自己的消息时回复。`"open"` — 回复每个群消息。`[0.0, 1.0]` 中的浮点数 `p` — @提及和回复机器人总是回复；每个其他群消息以概率 `p` 回复（所以 `0.0` ≡ `"mention"`，`1.0` ≡ `"open"`）。私聊总是回复。
+| `groupPolicyOverrides` | 针对 `groupPolicy` 的可选单群覆盖，按群 ID（字符串）键入。每个值的形状与 `groupPolicy` 相同（`"mention"`、`"open"` 或浮点数）。未列出的群回退到 `groupPolicy`。
+| `welcomeNewMembers` | 当为 true 时，将 `notice.group_increase` 事件作为合成消息推送到总线，以便代理可以问候新加入者。
+| `maxImageBytes` | 入站图片下载的硬性上限（以字节为单位）。默认为 20 MB。更大的图片会被丢弃并发出警告。 |
+
 </details>
 
 <details>
@@ -618,7 +946,11 @@ nanobot plugins enable napcat
 
 Uses **Stream Mode** — no public IP required.
 
+使用 **流式模式** — 无需公网 IP。
+
 **Install the optional channel dependency**
+
+**安装可选频道依赖**
 
 ```bash
 nanobot plugins enable dingtalk
@@ -633,7 +965,18 @@ nanobot plugins enable dingtalk
 - Get **AppKey** (Client ID) and **AppSecret** (Client Secret) from "Credentials"
 - Publish the app
 
+**1. 创建钉钉机器人**
+- 访问[钉钉开放平台](https://open-dev.dingtalk.com/)
+- 创建一个新应用 -> 添加**机器人**功能
+- **配置**：
+  - 切换**流式模式**为**开启**
+- **权限**：添加发送消息所需的权限
+- 在“凭证”中获取**AppKey**（客户端 ID）和**AppSecret**（客户端密钥）
+- 发布应用
+
 **2. Configure**
+
+**2. 配置**
 
 ```json
 {
@@ -653,7 +996,13 @@ nanobot plugins enable dingtalk
 >
 > `groupUserIsolation`: Optional. Defaults to `false`, which keeps one shared session per group chat. Set it to `true` to give each sender in a DingTalk group chat a separate session while replies still go back to the same group.
 
+> `allowFrom`：添加您的员工 ID。使用 `["*"]` 允许所有用户。
+>
+> `groupUserIsolation`：可选，默认为 `false`，这会为每个群聊保持一个共享会话。将其设置为 `true`，可以让钉钉群聊中的每个发送者拥有独立的会话，同时回复仍然会发送回同一群聊。
+
 **3. Run**
+
+**3. 运行**
 
 ```bash
 nanobot gateway
@@ -664,9 +1013,16 @@ nanobot gateway
 <details>
 <summary><b>Slack</b></summary>
 
+<details>
+<summary><b>Slack</b></summary>
+
 Uses **Socket Mode** — no public URL required.
 
+使用**Socket 模式** — 无需公共 URL。
+
 **Install the optional channel dependency**
+
+**安装可选频道依赖**
 
 ```bash
 nanobot plugins enable slack
@@ -676,6 +1032,10 @@ nanobot plugins enable slack
 - Go to [Slack API](https://api.slack.com/apps) → **Create New App** → "From scratch"
 - Pick a name and select your workspace
 
+**1. 创建 Slack 应用**
+- 转到[Slack API](https://api.slack.com/apps) → **创建新应用** → “从零开始”
+- 选择一个名称并选择您的工作区
+
 **2. Configure the app**
 - **Socket Mode**: Toggle ON → Generate an **App-Level Token** with `connections:write` scope → copy it (`xapp-...`)
 - **OAuth & Permissions**: Add bot scopes: `chat:write`, `reactions:write`, `app_mentions:read`, `files:read`, `files:write`, `channels:history`, `groups:history`, `im:history`, `mpim:history`
@@ -683,9 +1043,20 @@ nanobot plugins enable slack
 - **App Home**: Scroll to **Show Tabs** → Enable **Messages Tab** → Check **"Allow users to send Slash commands and messages from the messages tab"**
 - **Install App**: Click **Install to Workspace** → Authorize → copy the **Bot Token** (`xoxb-...`)
 
+**2. 配置应用**
+- **Socket 模式**：切换为开启 → 使用 `connections:write` 范围生成一个**应用级令牌** → 复制它 (`xapp-...`)
+- **OAuth 和权限**：添加机器人范围：`chat:write`、`reactions:write`、`app_mentions:read`、`files:read`、`files:write`、`channels:history`、`groups:history`、`im:history`、`mpim:history`
+- **事件订阅**：切换为开启 → 订阅机器人事件：`message.im`、`message.channels`、`app_mention` → 保存更改
+- **应用主页**：滚动到**显示标签页** → 启用**消息标签页** → 勾选**“允许用户从消息标签页发送斜杠命令和消息”**
+- **安装应用**：点击**安装到工作区** → 授权 → 复制**机器人令牌** (`xoxb-...`)
+
 > `files:read` is required to read files users send to nanobot. `files:write` is required for nanobot to send images, videos, and other file uploads. If you add either scope later, reinstall the Slack app to the workspace and restart nanobot so it uses the updated bot token.
 
+> `files:read` 是读取用户发送给 nanobot 的文件所必需的。`files:write` 是 nanobot 发送图片、视频和其他文件上传所必需的。如果稍后添加任一范围，请将 Slack 应用重新安装到工作区并重启 nanobot，以便它使用更新的机器人令牌。
+
 **3. Configure nanobot**
+
+**3. 配置 nanobot**
 
 ```json
 {
@@ -703,11 +1074,15 @@ nanobot plugins enable slack
 
 **4. Run**
 
+**4. 运行**
+
 ```bash
 nanobot gateway
 ```
 
 DM the bot directly or @mention it in a channel — it should respond!
+
+直接向机器人发送私信或在频道中 @提及它 — 它应该会回复！
 
 > [!TIP]
 > - `groupPolicy`: `"mention"` (default — respond only when @mentioned), `"open"` (respond to all channel messages), or `"allowlist"` (restrict to specific channels via `groupAllowFrom`).
@@ -715,19 +1090,37 @@ DM the bot directly or @mention it in a channel — it should respond!
 > - `groupRequireMention`: when `true` and `groupPolicy` is `"allowlist"`, the bot only replies to channels in `groupAllowFrom` **and** only when @mentioned (instead of every message). No effect for `"mention"`/`"open"`. Use this to scope the bot to approved channels while keeping mention-only behavior.
 > - DM policy defaults to open. Set `"dm": {"enabled": false}` to disable DMs.
 
+> [!TIP]
+> - `groupPolicy`：`"mention"`（默认 — 仅在 @提及时回复）、`"open"`（回复所有频道消息）或 `"allowlist"`（通过 `groupAllowFrom` 限制到特定频道）。
+> - `groupAllowFrom`：当 `groupPolicy` 为 `"allowlist"` 时，机器人可能回复的频道 ID。
+> - `groupRequireMention`：当 `true` 且 `groupPolicy` 为 `"allowlist"` 时，机器人仅回复 `groupAllowFrom` 中的频道**且**仅当 @提及时（而不是每条消息）。对 `"mention"`/`"open"` 无效。使用此功能将机器人范围限制在经过批准的频道，同时保持仅提及的行为。
+> - DM 策略默认为开放。设置 `"dm": {"enabled": false}` 可禁用 DM。
+
 </details>
+
+<details>
+<summary><b>Email</b></summary>
 
 <details>
 <summary><b>Email</b></summary>
 
 Give nanobot its own email account. It polls **IMAP** for incoming mail and replies via **SMTP** — like a personal email assistant.
 
+为 nanobot 提供它自己的电子邮件账户。它轮询 **IMAP** 获取传入邮件，并通过 **SMTP** 回复 — 就像一个个人电子邮件助理。
+
 **1. Get credentials (Gmail example)**
 - Create a dedicated Gmail account for your bot (e.g. `my-nanobot@gmail.com`)
 - Enable 2-Step Verification → Create an [App Password](https://myaccount.google.com/apppasswords)
 - Use this app password for both IMAP and SMTP
 
+**1. 获取凭据（Gmail 示例）**
+- 为您的机器人创建一个专用的 Gmail 账户（例如 `my-nanobot@gmail.com`）
+- 启用两步验证 → 创建一个[应用密码](https://myaccount.google.com/apppasswords)
+- 在 IMAP 和 SMTP 中使用此应用密码
+
 **2. Configure**
+
+**2. 配置**
 
 > - `consentGranted` must be `true` to allow mailbox access. This is a safety gate — set `false` to fully disable.
 > - `allowFrom`: Add your email address. Use `["*"]` to accept emails from anyone.
@@ -741,6 +1134,19 @@ Give nanobot its own email account. It polls **IMAP** for incoming mail and repl
 > - `allowedAttachmentTypes`: Save inbound attachments matching these MIME types — `["*"]` for all, e.g. `["application/pdf", "image/*"]` (default `[]` = disabled).
 > - `maxAttachmentSize`: Max size per attachment in bytes (default `2000000` / 2MB).
 > - `maxAttachmentsPerEmail`: Max attachments to save per email (default `5`).
+
+> - `consentGranted` 必须为 `true` 才能允许访问邮箱。这是一个安全门 — 设置为 `false` 可完全禁用。
+> - `allowFrom`：添加您的电子邮件地址。使用 `["*"]` 接受来自任何人的邮件。
+> - `smtpUseTls` 和 `smtpUseSsl` 默认分别为 `true` / `false`，这对于 Gmail（端口 587 + STARTTLS）是正确的。无需显式设置它们。
+> - 如果您只想读取/分析邮件而不发送自动回复，请设置 `"autoReplyEnabled": false`。
+> - `postAction`：处理过的邮件的可选后处理：`"delete"` 或 `"move"`（默认 `null`）。
+>   这仅在接受的邮件成功传递到 AI 流水线后运行。
+> - `postActionMoveMailbox`：当 `postAction` 为 `"move"` 时使用的目标邮箱（例如 `"Processed"` 或 `"[Gmail]/Trash"`）。
+> - `postActionIgnoreSkipped`：如果为 `true`（默认），跳过的邮件将被忽略，不会移动/删除。
+> - `postActionExpunge`：当为 `true` 时，如果 UID 范围的删除不可用或失败，该通道允许完整的邮箱 `EXPUNGE` 回退（默认 `false`）。仅在没有现代 UIDPLUS 支持的非常旧的 IMAP 服务器上启用。请注意，此回退将删除邮箱中标记为删除的所有消息，包括代理未处理的邮件。对于所有现代 IMAP 服务器，保持关闭是安全的。
+> - `allowedAttachmentTypes`：保存与这些 MIME 类型匹配的传入附件 — `["*"]` 表示所有，例如 `["application/pdf", "image/*"]`（默认 `[]` = 已禁用）。
+> - `maxAttachmentSize`：每个附件的最大大小（字节）（默认 `2000000` / 2MB）。
+> - `maxAttachmentsPerEmail`：每封邮件最多保存的附件数（默认 `5`）。
 
 ```json
 {
@@ -771,6 +1177,8 @@ Give nanobot its own email account. It polls **IMAP** for incoming mail and repl
 
 **3. Run**
 
+**3. 运行**
+
 ```bash
 nanobot gateway
 ```
@@ -782,13 +1190,19 @@ nanobot gateway
 
 Uses **HTTP long-poll** with QR-code login via the ilinkai personal WeChat API. No local WeChat desktop client is required.
 
+使用**HTTP 长轮询**和 QR 码登录，通过 ilinkai 个人微信 API。无需本地微信桌面客户端。
+
 **1. Enable WeChat support**
+
+**1. 启用微信支持**
 
 ```bash
 nanobot plugins enable weixin
 ```
 
 **2. Configure**
+
+**2. 配置**
 
 ```json
 {
@@ -807,7 +1221,15 @@ nanobot plugins enable weixin
 > - `stateDir`: Optional. Defaults to nanobot's runtime directory for Weixin state.
 > - `pollTimeout`: Optional long-poll timeout in seconds.
 
+> - `allowFrom`：在 nanobot 日志中添加您看到的微信账户的发送者 ID。使用 `["*"]` 允许所有用户。
+> - `token`：可选。如果省略，将交互式登录，nanobot 将为您保存令牌。
+> - `routeTag`：可选。当您的上游微信部署需要请求路由时，nanobot 会将其作为 `SKRouteTag` 头部发送。
+> - `stateDir`：可选。默认为 nanobot 运行时目录用于微信状态。
+> - `pollTimeout`：可选的长时间轮询超时（秒）。
+
 **3. Login**
+
+**3. 登录**
 
 ```bash
 nanobot channels login weixin
@@ -815,11 +1237,15 @@ nanobot channels login weixin
 
 Use `--force` to re-authenticate and ignore any saved token:
 
+使用 `--force` 重新进行身份验证并忽略任何保存的令牌：
+
 ```bash
 nanobot channels login weixin --force
 ```
 
 **4. Run**
+
+**4. 运行**
 
 ```bash
 nanobot gateway
@@ -834,7 +1260,13 @@ nanobot gateway
 >
 > Uses **WebSocket** long connection — no public IP required.
 
+> 在此处我们使用 [wecom-aibot-sdk-python](https://github.com/chengyongru/wecom_aibot_sdk)（官方 [@wecom/aibot-node-sdk](https://www.npmjs.com/package/@wecom/aibot-node-sdk) 的社区 Python 版本）。
+>
+> 使用 **WebSocket** 长连接 — 无需公网 IP。
+
 **1. Enable WeCom support**
+
+**1. 启用企业微信支持**
 
 ```bash
 nanobot plugins enable wecom
@@ -842,9 +1274,15 @@ nanobot plugins enable wecom
 
 **2. Create a WeCom AI Bot**
 
+**2. 创建企业微信 AI 机器人**
+
 Go to the WeCom admin console → Intelligent Robot → Create Robot → select **API mode** with **long connection**. Copy the Bot ID and Secret.
 
+前往企业微信管理控制台 → 智能机器人 → 创建机器人 → 选择 **API 模式** 并启用 **长连接**。复制机器人的 Bot ID 和 Secret。
+
 **3. Configure**
+
+**3. 配置**
 
 ```json
 {
@@ -861,6 +1299,8 @@ Go to the WeCom admin console → Intelligent Robot → Create Robot → select 
 
 **4. Run**
 
+**4. 运行**
+
 ```bash
 nanobot gateway
 ```
@@ -870,10 +1310,18 @@ nanobot gateway
 <details>
 <summary><b>Microsoft Teams</b> (MVP — DM only)</summary>
 
+<details>
+<summary><b>Microsoft Teams</b>（MVP — 仅限私信）</summary>
+
 > Direct-message text in/out, tenant-aware OAuth, conversation reference persistence.
 > Uses a public HTTPS webhook — no WebSocket; you need a tunnel or reverse proxy.
 
+> 私信收发消息、租户感知的 OAuth、对话引用持久化。
+> 使用公共 HTTPS 网络钩子 — 无需 WebSocket；你需要一个隧道或反向代理。
+
 **1. Enable Microsoft Teams support**
+
+**1. 启用 Microsoft Teams 支持**
 
 ```bash
 nanobot plugins enable msteams
@@ -881,9 +1329,15 @@ nanobot plugins enable msteams
 
 **2. Create a Teams / Azure bot app registration**
 
+**2. 创建 Teams / Azure 机器人应用注册**
+
 Create or reuse a Microsoft Teams / Azure bot app registration. Set the bot messaging endpoint to a public HTTPS URL ending in `/api/messages`.
 
+创建或复用一个 Microsoft Teams / Azure 机器人应用注册。将机器人消息终结点设置为以 `/api/messages` 结尾的公共 HTTPS URL。
+
 **3. Configure**
+
+**3. 配置**
 
 ```json
 {
@@ -917,7 +1371,17 @@ Create or reuse a Microsoft Teams / Azure bot app registration. Set the bot mess
 > - `pruneNonPersonalRefs` (default `true`) drops refs whose `conversation_type` is not `personal`.
 > - `refTouchIntervalS` (default `300`) throttles how often successful sends refresh `updated_at` for active refs.
 
+> - `replyInThread: true` 在有存储的 `activity_id` 可用时，回复触发 Teams 活动的消息。
+> - `mentionOnlyResponse` 控制 Nanobot 收到仅机器人提及时（`<at>Nanobot</at>`）的内容。设置为 `""` 可忽略仅提及的消息。
+> - `validateInboundAuth: true` 启用入站 Bot Framework 持有令牌验证（签名、签发者、受众、有效期、`serviceUrl`）。这是公共部署的安全默认值。仅在本地开发或严格控制测试时将其设置为 `false`。
+> - `refTtlDays`（默认 `30`）控制已存储的对话引用在被修剪前最多可保留多长时间。
+> - `pruneWebChatRefs`（默认 `true`）丢弃带有 `webchat.botframework.com` 服务 URL 的引用。
+> - `pruneNonPersonalRefs`（默认 `true`）丢弃 `conversation_type` 不为 `personal` 的引用。
+> - `refTouchIntervalS`（默认 `300`）限制成功发送刷新活跃引用的 `updated_at` 的频率。
+
 **4. Run**
+
+**4. 运行**
 
 ```bash
 nanobot gateway
@@ -928,11 +1392,20 @@ nanobot gateway
 <details>
 <summary><b>Signal</b></summary>
 
+<details>
+<summary><b>Signal</b></summary>
+
 Uses **signal-cli** daemon in HTTP mode — receive messages via SSE, send via JSON-RPC.
+
+以 HTTP 模式使用 **signal-cli** 守护进程 — 通过 SSE 接收消息，通过 JSON-RPC 发送消息。
 
 **1. Install signal-cli**
 
+**1. 安装 signal-cli**
+
 Install [signal-cli](https://github.com/AsamK/signal-cli) and register a phone number:
+
+安装 [signal-cli](https://github.com/AsamK/signal-cli) 并注册电话号码：
 
 ```bash
 signal-cli -u +1234567890 register
@@ -941,11 +1414,15 @@ signal-cli -u +1234567890 verify <CODE>
 
 Start the daemon:
 
+启动守护进程：
+
 ```bash
 signal-cli -a +1234567890 daemon --http localhost:8080
 ```
 
 **2. Configure**
+
+**2. 配置**
 
 ```json
 {
@@ -979,7 +1456,19 @@ signal-cli -a +1234567890 daemon --http localhost:8080
 > - `attachmentsDir`: Override the directory where signal-cli stores inbound attachments. Defaults to `~/.local/share/signal-cli/attachments` (the Linux default). Set this if signal-cli runs with a custom `XDG_DATA_HOME` or on macOS/Windows.
 > - `groupMessageBufferSize`: Number of recent group messages kept for context (default `20`, must be > 0).
 
+> - `phoneNumber`：您注册的 Signal 电话号码。
+> - `daemonHost` / `daemonPort`：signal-cli 守护进程的监听地址（默认 `localhost:8080`）。
+> - `dm.policy`：`"open"`（任何人可私信）或 `"allowlist"`（仅限列出的号码/UUID）。当为 `"allowlist"` 时，未列出的私信发送者将收到配对码。
+> - `dm.allowFrom`：允许的电话号码或 UUID 列表（在策略为 `"allowlist"` 时使用）。
+> - `group.policy`：`"open"`（所有群组）或 `"allowlist"`（仅限列出的群组 ID）。
+> - `group.requireMention`：当为 `true`（默认）时，机器人仅在群组中被提及时才会响应。
+> - `group.allowFrom`：允许的群组 ID 列表（在群组策略为 `"allowlist"` 时使用）。
+> - `attachmentsDir`：覆盖 signal-cli 存储传入附件的目录。默认为 `~/.local/share/signal-cli/attachments`（Linux 默认）。如果 signal-cli 以自定义 `XDG_DATA_HOME` 运行或在 macOS/Windows 上，请设置此项。
+> - `groupMessageBufferSize`：为上下文保留的近期群组消息数量（默认 `20`，必须 > 0）。
+
 **3. Run**
+
+**3. 运行**
 
 ```bash
 nanobot gateway
@@ -988,5 +1477,9 @@ nanobot gateway
 > [!TIP]
 > The channel automatically reconnects to the signal-cli daemon with exponential backoff if the connection drops.
 > Markdown in bot replies is automatically converted to Signal text styles (bold, italic, code, etc.).
+
+> [!TIP]
+> 如果连接断开，通道会指数退避自动重新连接到 signal-cli 守护进程。
+> 机器人回复中的 Markdown 会自动转换为 Signal 文本样式（加粗、斜体、代码等）。
 
 </details>

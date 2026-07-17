@@ -46,7 +46,11 @@ def resolve_stream_idle_timeout_s(
 
 @dataclass
 class ToolCallRequest:
-    """A tool call request from the LLM."""
+    """A tool call request from the LLM.
+
+    这是模型的“执行意图”，不是工具执行结果。``name`` 指定工具，``arguments``
+    是模型生成的参数，真正的查找、校验和执行由 ToolRegistry/AgentRunner 完成。
+    """
     id: str
     name: str
     arguments: Any
@@ -148,7 +152,11 @@ def tool_arguments_json_for_replay(arguments: Any) -> str:
 
 @dataclass
 class LLMResponse:
-    """Response from an LLM provider."""
+    """Response from an LLM provider.
+
+    Provider 的统一返回结构：既可以携带最终文本，也可以携带工具调用、推理内容、
+    Token 用量和结构化错误信息，使上层循环不依赖具体厂商的响应格式。
+    """
     content: str | None
     tool_calls: list[ToolCallRequest] = field(default_factory=list)
     finish_reason: str = "stop"
@@ -191,7 +199,11 @@ _SYNTHETIC_USER_CONTENT = "(conversation continued)"
 
 
 class LLMProvider(ABC):
-    """Base class for LLM providers."""
+    """Base class for LLM providers.
+
+    Provider 是 nanobot 与具体模型服务之间的适配层。子类负责厂商协议转换；基类
+    提供消息清洗、流式兼容、错误分类和重试策略，对 AgentRunner 暴露统一接口。
+    """
 
     supports_progress_deltas = False
 

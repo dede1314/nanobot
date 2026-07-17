@@ -2,6 +2,9 @@
 
 These helpers are application-level guards.  They make path decisions
 consistent across tools, but they are not a replacement for an OS sandbox.
+
+路径策略解决“Agent 允许访问哪些路径”的业务问题；真正的进程级隔离仍依赖操作系统
+或可选 sandbox backend，二者不能混为一谈。
 """
 
 from __future__ import annotations
@@ -18,7 +21,7 @@ WORKSPACE_BOUNDARY_NOTE = (
 
 
 class WorkspaceBoundaryError(PermissionError):
-    """Raised when a requested path escapes an allowed workspace boundary."""
+    """路径越过允许边界时抛出的明确异常，供 AgentRunner 转成可恢复工具错误。"""
 
 
 def resolve_path(path: str | Path, workspace: str | Path | None = None, *, strict: bool = False) -> Path:
@@ -102,7 +105,10 @@ def resolve_allowed_path(
     extra_allowed_files: Iterable[str | Path] | None = None,
     strict: bool = False,
 ) -> Path:
-    """Resolve a path and enforce containment in allowed roots when configured."""
+    """Resolve a path and enforce containment in allowed roots when configured.
+
+    所有文件工具都应通过这里做 containment check，避免各自实现路径安全逻辑。
+    """
     resolved = resolve_path(path, workspace, strict=False)
     files = list(extra_allowed_files or [])
     if allowed_root is None and not files:

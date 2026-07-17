@@ -170,6 +170,10 @@ class AgentLoop:
     """
     The agent loop is the core processing engine.
 
+    面向产品层的一轮消息编排器。它负责从消息总线接收输入、确定 Session 和
+    Workspace、构建上下文、调用 ``AgentRunner``，最后保存状态并发布回复。
+    具体的“LLM -> Tool -> LLM”循环由 ``AgentRunner`` 完成。
+
     It:
     1. Receives messages from the bus
     2. Builds context with history, memory, skills
@@ -976,7 +980,11 @@ class AgentLoop:
         return result.final_content, result.tools_used, result.messages, result.stop_reason, result.had_injections
 
     async def run(self) -> None:
-        """Run the agent loop, dispatching messages as tasks to stay responsive to /stop."""
+        """Run the agent loop, dispatching messages as tasks to stay responsive to /stop.
+
+        持续消费 InboundMessage。不同 Session 可以并发执行，同一 Session 的后续
+        消息会进入 pending queue，避免两个任务同时修改同一份对话历史。
+        """
         self._running = True
         try:
             await self._connect_mcp()
@@ -1074,7 +1082,11 @@ class AgentLoop:
             await self.close_mcp()
 
     async def _dispatch(self, msg: InboundMessage) -> None:
-        """Process a message: per-session serial, cross-session concurrent."""
+        """Process a message: per-session serial, cross-session concurrent.
+
+        Session 锁保证同一会话串行；全局并发门控制总吞吐；pending queue 支持用户
+        在 Agent 尚未结束时补充消息，而不是启动一个竞争任务。
+        """
         session_key = self._effective_session_key(msg)
         if session_key != msg.session_key:
             msg = dataclasses.replace(msg, session_key_override=session_key)
@@ -1370,7 +1382,11 @@ class AgentLoop:
         tools: ToolRegistry | None = None,
         runtime: LLMRuntime | None = None,
     ) -> OutboundMessage | None:
-        """Process a single inbound message and return the response."""
+        """Process a single inbound message and return the response.
+
+        普通消息通过 ``TurnState`` 状态机依次完成恢复、上下文准备、模型运行、保存
+        和回复组装。状态转换显式记录在 ``_TRANSITIONS``，便于定位一轮卡在哪一步。
+        """
         if runtime is None:
             runtime = self.llm_runtime()
 

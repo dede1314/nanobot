@@ -145,7 +145,11 @@ class ToolResult(str):
 
 
 class Tool(ABC):
-    """Agent capability: read files, run commands, etc."""
+    """Agent capability: read files, run commands, etc.
+
+    Tool 是模型可请求的外部能力。``name``、``description`` 和 ``parameters`` 会
+    转成 Function Calling Schema 发给模型，``execute`` 才是本地真实执行入口。
+    """
 
     _TYPE_MAP = _JSON_TYPE_MAP
     _BOOL_TRUE = frozenset(("true", "1", "yes"))
@@ -213,7 +217,10 @@ class Tool(ABC):
 
     @abstractmethod
     async def execute(self, **kwargs: Any) -> Any:
-        """Run the tool; return content, or ``ToolResult.error(...)`` for failures."""
+        """Run the tool; return content, or ``ToolResult.error(...)`` for failures.
+
+        模型生成的参数在到达这里前会经过 ToolRegistry 的类型转换和 Schema 校验。
+        """
         ...
 
     @staticmethod
@@ -290,7 +297,10 @@ class Tool(ABC):
         return Schema.validate_json_schema_value(params, {**schema, "type": "object"}, "")
 
     def to_schema(self) -> dict[str, Any]:
-        """OpenAI function schema."""
+        """OpenAI function schema.
+
+        该结构是提供给 LLM 的工具说明书；描述和参数越明确，模型越容易正确调用。
+        """
         return {
             "type": "function",
             "function": {

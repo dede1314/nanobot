@@ -1,4 +1,9 @@
-"""Shared execution loop for tool-using agents."""
+"""Shared execution loop for tool-using agents.
+
+这是 Agent 的模型执行内核：接收已经组装好的消息，调用 LLM，执行模型请求的工具，
+再把工具结果作为 ``role=tool`` 消息回灌给模型，直到得到最终回答或触发终止条件。
+产品层的会话选择、消息路由和回复投递由 ``AgentLoop`` 负责，不在本模块处理。
+"""
 
 from __future__ import annotations
 
@@ -58,7 +63,11 @@ _MAX_INJECTION_CYCLES = 5
 
 @dataclass(slots=True)
 class AgentRunSpec:
-    """Configuration for a single agent execution."""
+    """Configuration for a single agent execution.
+
+    单次 Agent 执行的集中输入集合。它把模型运行时、可用工具、循环上限、Hook、
+    流式回调和超时策略集中在一起，避免 ``AgentRunner`` 依赖产品层全局状态。
+    """
 
     initial_messages: list[dict[str, Any]]
     tools: ToolRegistry
@@ -87,7 +96,11 @@ class AgentRunSpec:
 
 @dataclass(slots=True)
 class AgentRunResult:
-    """Outcome of a shared agent execution."""
+    """Outcome of a shared agent execution.
+
+    除最终文本外，还返回完整消息链、工具使用记录、Token 用量和停止原因，供上层
+    保存 Session、展示运行状态或继续处理同一轮对话。
+    """
 
     final_content: str | None
     messages: list[dict[str, Any]]
@@ -100,7 +113,17 @@ class AgentRunResult:
 
 
 class AgentRunner:
-    """Run a tool-capable LLM loop without product-layer concerns."""
+    """Run a tool-capable LLM loop without product-layer concerns.
+
+    可以把它理解为一个小型状态循环：
+
+    1. 整理即将发送给模型的上下文；
+    2. 请求模型，得到普通文本或 ToolCallRequest；
+    3. 执行工具，并把结果追加为 ``role=tool`` 消息；
+    4. 带着新消息再次请求模型，直到产生最终回答。
+
+    本类刻意不知道消息来自 CLI、WebUI 还是聊天平台，也不负责 Session 持久化。
+    """
 
     def __init__(self) -> None:
         self.context_governor = ContextGovernor()
@@ -272,6 +295,11 @@ class AgentRunner:
         return True
 
     async def run(self, spec: AgentRunSpec) -> AgentRunResult:
+        """执行一次 Agent Run，并保证运行级 Hook 按生命周期触发。
+
+        真正的模型/工具循环在 ``_run_core`` 中。本方法负责统一处理取消、异常以及
+        ``before_run``、``after_run``、``on_finally`` 等外围生命周期事件。
+        """
         hook = spec.hook or AgentHook()
         messages = list(spec.initial_messages)
         context = AgentRunHookContext(messages=deepcopy(messages))
@@ -325,6 +353,7 @@ class AgentRunner:
         hook: AgentHook,
         messages: list[dict[str, Any]],
     ) -> AgentRunResult:
+        """运行核心的“模型决策 -> 工具执行 -> 结果回灌”循环。"""
         final_content: str | None = None
         tools_used: list[str] = []
         usage: dict[str, int] = {"prompt_tokens": 0, "completion_tokens": 0}
@@ -354,6 +383,8 @@ class AgentRunner:
 
         for iteration in range(spec.max_iterations):
             try:
+                # ``messages`` 是后续需要持久化的真实消息链；``messages_for_model``
+                # 可以为适配上下文窗口而临时修复或压缩，不能反向污染持久化内容。
                 # Keep the persisted conversation untouched. Context governance
                 # may repair or compact historical messages for the model, but
                 # those synthetic edits must not shift the append boundary used
@@ -390,6 +421,8 @@ class AgentRunner:
                 session_key=spec.session_key,
             )
             await hook.before_iteration(context)
+
+            # 一次模型请求可能返回最终文本，也可能返回一个或多个工具调用请求。
             response = await self._request_model(spec, messages_for_model, hook, context)
             context.response = response
             context.tool_calls = list(response.tool_calls)
@@ -409,6 +442,8 @@ class AgentRunner:
                 context.streamed_reasoning = True
 
             if response.should_execute_tools:
+                # 先保存 assistant 发出的工具调用。下一轮请求必须同时包含这条消息
+                # 和对应的 role=tool 结果，模型才能理解“工具已经执行完毕”。
                 context.tool_calls = list(response.tool_calls)
                 if hook.wants_streaming():
                     await hook.on_stream_end(context, resuming=True)
@@ -452,6 +487,7 @@ class AgentRunner:
                 context.tool_events = list(new_events)
                 completed_tool_results: list[dict[str, Any]] = []
                 for tool_call, result in zip(response.tool_calls, results):
+                    # 使用 tool_call_id 建立工具结果与原始调用之间的一一对应关系。
                     tool_message = {
                         "role": "tool",
                         "tool_call_id": tool_call.id,
@@ -505,6 +541,8 @@ class AgentRunner:
                 await hook.after_iteration(context)
                 continue
 
+            # 没有可执行工具调用时，开始把模型输出收敛为最终回答。这里还要处理
+            # 空回复、截断、模型错误和用户在执行中追加消息等恢复场景。
             if response.has_tool_calls:
                 logger.warning(
                     "Ignoring tool calls under finish_reason='{}' for {}",
@@ -653,6 +691,8 @@ class AgentRunner:
             await hook.after_iteration(context)
             break
         else:
+            # 循环预算耗尽后，最后发起一次禁用工具的请求，让模型基于已有结果总结，
+            # 避免直接丢失前几轮已经完成的工作。
             stop_reason = "max_iterations"
             # Drain any remaining injections so they are appended to the
             # conversation history instead of being re-published as
@@ -717,6 +757,7 @@ class AgentRunner:
         *,
         malformed_retry: bool = False,
     ):
+        """按 Hook 能力选择流式或非流式 Provider 调用，并统一处理超时与坏工具调用。"""
         timeout_s: float | None = spec.llm_timeout_s
         if timeout_s is None:
             # Default to a finite timeout to avoid per-session lock starvation when an LLM
@@ -1096,6 +1137,7 @@ class AgentRunner:
         hook: AgentHook | None = None,
         context: AgentHookContext | None = None,
     ) -> tuple[list[Any], list[dict[str, str]], BaseException | None]:
+        """按工具并发属性分批执行，结果顺序始终与 ``tool_calls`` 保持一致。"""
         hook = hook or AgentHook()
         context = context or AgentHookContext(iteration=0, messages=[])
         batches = self._partition_tool_batches(spec, tool_calls)
@@ -1147,6 +1189,7 @@ class AgentRunner:
         hook: AgentHook | None = None,
         context: AgentHookContext | None = None,
     ) -> tuple[Any, dict[str, str], BaseException | None]:
+        """执行单个工具，并把校验失败、安全边界和运行异常归一化为工具结果。"""
         hook = hook or AgentHook()
         context = context or AgentHookContext(iteration=0, messages=[])
         hint = "\n\n[Analyze the error above and try a different approach.]"
@@ -1376,6 +1419,7 @@ class AgentRunner:
         spec: AgentRunSpec,
         tool_calls: list[ToolCallRequest],
     ) -> list[list[ToolCallRequest]]:
+        """把连续的并发安全工具组成批次，写操作或独占工具保持串行。"""
         if not spec.concurrent_tools:
             return [[tool_call] for tool_call in tool_calls]
 

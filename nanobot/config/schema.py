@@ -97,7 +97,11 @@ FallbackCandidate = str | InlineFallbackConfig
 
 
 class ModelPresetConfig(Base):
-    """A named set of model + generation parameters for quick switching."""
+    """A named set of model + generation parameters for quick switching.
+
+    Preset 是“选择哪个模型以及如何生成”的完整单元；Agent 运行时会把它转换成
+    LLMRuntime，避免一次运行中 provider、model 和 generation 参数互相漂移。
+    """
 
     label: str | None = None
     model: str
@@ -117,7 +121,11 @@ class ModelPresetConfig(Base):
 
 
 class AgentDefaults(Base):
-    """Default agent configuration."""
+    """Default agent configuration.
+
+    这里控制 Agent 的默认工作区、模型、上下文窗口、工具循环上限、记忆整理和会话
+    行为。它描述运行策略，不直接执行任何模型请求。
+    """
 
     workspace: str = "~/.nanobot/workspace"
     model_preset: str | None = None  # Active preset name — takes precedence over fields below
@@ -390,7 +398,11 @@ class ToolsConfig(Base):
 
 
 class Config(BaseSettings):
-    """Root configuration for nanobot."""
+    """Root configuration for nanobot.
+
+    Config 是整个进程的配置根对象。各子配置负责自己的校验，Provider、Channel、Tool
+    再从这里读取已解析的参数创建运行时对象。
+    """
 
     agents: AgentsConfig = Field(default_factory=AgentsConfig)
     channels: ChannelsConfig = Field(default_factory=ChannelsConfig)

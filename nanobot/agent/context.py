@@ -45,7 +45,11 @@ async def handle_runtime_control(state: Any, msg: InboundMessage, tools: ToolReg
 
 
 class ContextBuilder:
-    """Builds the context (system prompt + messages) for the agent."""
+    """Builds the context (system prompt + messages) for the agent.
+
+    上下文构建器把身份模板、工作区说明、长期记忆、Skills、Session 历史和当前
+    用户输入合并成 Provider 可接收的 messages。它决定模型这一轮“能看到什么”。
+    """
 
     BOOTSTRAP_FILES = ["AGENTS.md", "SOUL.md", "USER.md"]
     _RUNTIME_CONTEXT_TAG = RUNTIME_CONTEXT_TAG
@@ -69,7 +73,11 @@ class ContextBuilder:
         session_key: str | None = None,
         unified_session: bool = False,
     ) -> str:
-        """Build the system prompt from identity, bootstrap files, memory, and skills."""
+        """Build the system prompt from identity, bootstrap files, memory, and skills.
+
+        System Prompt 不是单个固定字符串，而是按稳定顺序拼装多个上下文来源。
+        顺序会影响模型对身份、工具契约、记忆和技能说明的理解优先级。
+        """
         root = workspace or self.workspace
         parts = [self._get_identity(channel=channel, workspace=root)]
 
@@ -184,7 +192,11 @@ class ContextBuilder:
         session_key: str | None = None,
         unified_session: bool = False,
     ) -> list[dict[str, Any]]:
-        """Build the complete message list for an LLM call."""
+        """Build the complete message list for an LLM call.
+
+        返回结构通常为 ``system + history + current message``。如果相邻消息角色
+        相同，会合并内容以满足部分 Provider 对角色交替的协议要求。
+        """
         root = workspace or self.workspace
         user_content = self._build_user_content(current_message, media)
         blocks = list(runtime_context_blocks or ()) if current_role == "user" else []

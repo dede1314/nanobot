@@ -1,4 +1,8 @@
-"""High-level programmatic interface to nanobot."""
+"""High-level programmatic interface to nanobot.
+
+Nanobot 是面向业务代码的 Python SDK 门面：隐藏 AgentLoop 的装配细节，并把运行、
+流式事件、Session、Memory 和 Runtime 操作整理成稳定接口。
+"""
 
 from __future__ import annotations
 
@@ -68,6 +72,8 @@ class Nanobot:
         bot = Nanobot.from_config()
         result = await bot.run("Summarize this repo", hooks=[MyHook()])
         print(result.content)
+
+    SDK 调用最终仍进入同一个 AgentLoop，因此与 CLI、WebUI 共享工具和会话语义。
     """
 
     def __init__(self, loop: AgentLoop, *, config: Config | None = None) -> None:

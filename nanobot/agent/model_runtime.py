@@ -1,4 +1,8 @@
-"""Public resolution boundary for default and overridden LLM runtimes."""
+"""Public resolution boundary for default and overridden LLM runtimes.
+
+模型选择不是简单修改字符串：Provider、model、生成参数和上下文窗口需要作为一个
+LLMRuntime 快照一起解析，保证已经开始的 Agent Run 不受后续配置切换影响。
+"""
 
 from __future__ import annotations
 
@@ -17,6 +21,8 @@ class ModelRuntimeResolver:
     The resolver is deliberately independent of ``AgentLoop``.  Command, SDK,
     and tool admission layers can depend on this public service without reading
     or mutating private loop state.
+
+    Resolver 修改的是“未来回合的默认运行时”；每个已接纳回合使用自己的快照。
     """
 
     def __init__(

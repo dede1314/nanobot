@@ -1,4 +1,8 @@
-"""Async message queue for decoupled channel-agent communication."""
+"""Async message queue for decoupled channel-agent communication.
+
+这里是 Channel 与 AgentLoop 之间的最小异步边界：生产者只负责 put，消费者只负责
+get。队列让外部平台的接收速度与模型执行速度彼此解耦。
+"""
 
 import asyncio
 
@@ -11,6 +15,9 @@ class MessageBus:
 
     Channels push messages to the inbound queue, and the agent processes
     them and pushes responses to the outbound queue.
+
+    这是一个进程内队列，不是消息持久化系统；进程重启后的历史由 SessionManager
+    恢复，未消费的瞬时队列消息不会自动保留。
     """
 
     def __init__(self):

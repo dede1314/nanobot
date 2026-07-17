@@ -1,4 +1,8 @@
-"""Skills loader for agent capabilities."""
+"""Skills loader for agent capabilities.
+
+Skill 是 Markdown 形式的可加载知识包，通常描述任务方法、工具用法和约束。它改变
+模型的上下文，但不直接执行代码；真正的副作用仍必须经过 Tool。
+"""
 
 import json
 import os
@@ -21,6 +25,8 @@ _STRIP_SKILL_FRONTMATTER = re.compile(
 class SkillsLoader:
     """
     Loader for agent skills.
+
+    工作区 Skill 覆盖同名内置 Skill，disabled_skills 用于显式关闭能力说明。
 
     Skills are markdown files (SKILL.md) that teach the agent how to use
     specific tools or perform certain tasks.
@@ -75,6 +81,8 @@ class SkillsLoader:
     def load_skill(self, name: str) -> str | None:
         """
         Load a skill by name.
+
+        读取到的原文由 ContextBuilder 按需放入 Prompt；此处不执行 Skill 内容。
 
         Args:
             name: Skill name (directory name).

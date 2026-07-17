@@ -1,4 +1,8 @@
-"""Minimal command routing table for slash commands."""
+"""Minimal command routing table for slash commands.
+
+斜杠命令在进入模型前由确定性代码处理，例如 stop、restart 和模型切换。这样控制
+命令不依赖 LLM 是否正确理解自然语言，也可以获得更强的时序保证。
+"""
 
 from __future__ import annotations
 
@@ -58,6 +62,8 @@ class CommandRouter:
          (e.g. /stop, /restart).
       2. *exact* — exact-match commands handled inside the dispatch lock.
       3. *prefix* — longest-prefix-first match (e.g. "/team ").
+
+    priority 命令可绕过普通 Session 锁；其余命令在受控的 dispatch 阶段执行。
     """
 
     def __init__(self) -> None:

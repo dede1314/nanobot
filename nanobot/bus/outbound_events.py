@@ -15,7 +15,10 @@ from nanobot.bus.events import OutboundMessage
 
 
 class OutboundEvent:
-    """Marker base for internal outbound runtime events."""
+    """Marker base for internal outbound runtime events.
+
+    各具体事件使用不可变 dataclass，便于 Channel/WebUI 判断类型并安全地转发。
+    """
 
 
 @dataclass(frozen=True)
@@ -89,7 +92,10 @@ def outbound_message_for_event(
     content: str | None = None,
     metadata: Mapping[str, Any] | None = None,
 ) -> OutboundMessage:
-    """Build an :class:`OutboundMessage` for a typed event."""
+    """Build an :class:`OutboundMessage` for a typed event.
+
+    统一构造入口可保证 event、文本内容和路由字段不会被不同调用点拼错。
+    """
 
     return OutboundMessage(
         channel=channel,
@@ -101,7 +107,10 @@ def outbound_message_for_event(
 
 
 def outbound_event_from_message(msg: OutboundMessage) -> OutboundEvent | None:
-    """Return the typed outbound event carried by *msg*, if any."""
+    """Return the typed outbound event carried by *msg*, if any.
+
+    先读取新式 event 字段，再兼容旧插件写入 metadata 的历史标记。
+    """
 
     if msg.event is not None:
         return msg.event

@@ -8,6 +8,9 @@ Adding a new provider:
 
 Order matters — it controls match priority and fallback. Gateways first.
 Every entry writes out all fields so you can copy-paste as a template.
+
+学习时可以把 ProviderSpec 看成“模型服务的静态身份证”：它描述名称匹配、后端类型、
+默认地址、鉴权方式和能力；真正发请求的代码仍在各 Provider 实现类中。
 """
 
 from __future__ import annotations
@@ -20,7 +23,11 @@ from pydantic.alias_generators import to_snake
 
 @dataclass(frozen=True)
 class ProviderModelSpec:
-    """A curated model exposed by providers without a model-list endpoint."""
+    """A curated model exposed by providers without a model-list endpoint.
+
+    有些服务没有模型列表 API，因此 Registry 用静态元数据为 WebUI 和配置校验提供
+    可选模型信息。
+    """
 
     id: str
     label: str = ""
@@ -35,6 +42,8 @@ class ProviderSpec:
     Placeholders in env_extras values:
       {api_key}  — the user's API key
       {api_base} — api_base from config, or this spec's default_api_base
+
+    ProviderSpec 不持有运行时客户端，只描述“如何识别和创建”一个 Provider。
     """
 
     # identity

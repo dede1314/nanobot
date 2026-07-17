@@ -1,4 +1,8 @@
-"""Shared lifecycle hook primitives for agent runs."""
+"""Shared lifecycle hook primitives for agent runs.
+
+Hook 提供观察和扩展 AgentRunner 生命周期的稳定接口，例如流式输出、进度上报、
+SDK 事件采集。它不应复制 Runner 的控制流或直接持久化 Session。
+"""
 
 from __future__ import annotations
 
@@ -61,7 +65,7 @@ class AgentTurnHookContext:
 
 
 class AgentHook:
-    """Minimal lifecycle surface for shared runner customization."""
+    """Runner 的最小生命周期扩展面；默认实现全部为空操作。"""
 
     def __init__(self, reraise: bool = False) -> None:
         self._reraise = reraise

@@ -1,4 +1,8 @@
-"""Configuration loading utilities."""
+"""Configuration loading utilities.
+
+配置加载是“磁盘 JSON -> Pydantic Config -> 运行时全局安全设置”的入口。环境变量
+替换、旧版本迁移和 SSRF 白名单应用都在这里完成，后续模块只依赖已校验的 Config。
+"""
 
 import json
 import os
@@ -39,6 +43,9 @@ def load_config(config_path: Path | None = None) -> Config:
 
     Returns:
         Loaded configuration object.
+
+    配置文件不存在时返回默认 Config；文件存在但格式或字段非法时抛出明确异常，
+    不静默修正用户输入。
     """
     global _schema_refs_ready
     if not _schema_refs_ready:
